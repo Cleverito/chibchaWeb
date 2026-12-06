@@ -81,8 +81,10 @@ public class SeguridadConfig {
                 // Módulo 9 — Soporte técnico (el cliente registra, el técnico atiende)
                 .requestMatchers("/api/mis-tickets/**").hasRole("CLIENTE")
                 .requestMatchers("/api/tickets/**").hasRole("SOPORTE_TECNICO")
-                // Todo lo demás exige sesión
-                .anyRequest().authenticated());
+                // El resto de la API exige sesión
+                .requestMatchers("/api/**").authenticated()
+                // Fuera de /api solo están los archivos del frontend (despliegue en un solo servicio)
+                .anyRequest().permitAll());
         return http.build();
     }
 

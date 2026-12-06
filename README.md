@@ -185,6 +185,48 @@ ng serve
 
 El frontend queda en http://localhost:4200.
 
+## Despliegue en Railway
+
+En Railway, ChibchaWeb es **un solo servicio**: el `Dockerfile` de la raíz compila el frontend de Angular, lo mete dentro del `.jar` de Spring Boot y el backend sirve la API (`/api`) y las pantallas en el mismo dominio. La base de datos es el PostgreSQL de Railway. `railway.json` le dice a Railway que use ese Dockerfile y revise `/actuator/health`.
+
+Ninguna contraseña va en el repositorio: se escriben como variables en el panel de Railway.
+
+### 1. Crear el proyecto
+
+1. Entrar a <https://railway.com> con la cuenta de GitHub dueña del repositorio (o una a la que el dueño le dé acceso a Railway).
+2. **New Project → Deploy from GitHub repo** y elegir `chibchaWeb`. Railway encuentra `railway.json` y construye con el Dockerfile. El primer despliegue falla porque aún no hay base de datos; es normal.
+3. En el mismo proyecto: **+ Create → Database → PostgreSQL**.
+
+### 2. Variables del servicio de la aplicación
+
+En el servicio `chibchaWeb` → **Variables**, agregar (las de `${{Postgres...}}` se escriben tal cual; Railway las reemplaza por los datos de su PostgreSQL):
+
+| Variable | Valor |
+|---|---|
+| `DB_URL` | `jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}` |
+| `DB_USER` | `${{Postgres.PGUSER}}` |
+| `DB_PASSWORD` | `${{Postgres.PGPASSWORD}}` |
+| `JWT_SECRETO` | Una frase larga cualquiera (32 caracteres o más); así las sesiones siguen abiertas cuando el servicio se reinicia |
+| `ADMIN_PASSWORD` | La contraseña del administrador (8 caracteres o más, con una mayúscula y un número) |
+
+### 3. Cargar el esquema y los datos de demostración
+
+En el servicio **Postgres → Variables** están los datos de conexión pública: `RAILWAY_TCP_PROXY_DOMAIN` (servidor), `RAILWAY_TCP_PROXY_PORT` (puerto), `PGDATABASE`, `PGUSER` y `PGPASSWORD`. Abrir **SQL Shell (psql)** en el PC y responder sus preguntas con esos datos (servidor, base de datos, puerto, usuario y contraseña). Luego:
+
+```
+\encoding UTF8
+\i C:/ruta/al/repo/chibchaWeb/backend/src/main/resources/db/schema.sql
+\i C:/ruta/al/repo/chibchaWeb/backend/src/main/resources/db/datos-demo.sql
+```
+
+### 4. Publicar
+
+1. En el servicio `chibchaWeb` → **Settings → Networking → Generate Domain**: queda una dirección `https://….up.railway.app`.
+2. **Deployments → Redeploy** (o hacer un push a `main`). En los registros debe aparecer `Started ChibchaWebApplication`.
+3. Entrar a la dirección con las cuentas de demostración (contraseña `Chibcha2026`) o con `admin@chibchaweb.co` y la contraseña de `ADMIN_PASSWORD`.
+
+Cada push a `main` vuelve a desplegar. En el plan gratuito el servicio se duerme tras unos minutos sin uso y la primera visita después tarda unos segundos en despertarlo; la memoria de Java ya está ajustada para los 0,5 GB de ese plan. Si cambia `schema.sql`, hay que aplicar el cambio también en la base de Railway.
+
 ## Plan de implementación
 
 Se implementa por pasos; cada paso es un commit en `main`.
