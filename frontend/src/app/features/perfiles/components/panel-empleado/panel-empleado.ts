@@ -1,12 +1,15 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { SesionService } from '../../../../core/services/sesion.service';
 import { Icono } from '../../../../shared/components/icono/icono';
+import { ResumenSolicitudes } from '../../../dominios/modelos/solicitud';
+import { SolicitudDominioApiService } from '../../../dominios/services/solicitud-dominio-api.service';
 
 /**
  * Panel principal del empleado (figura 33). Las cifras de solicitudes de
- * dominio y de comisiones se llenan en los pasos de Dominios y Comisiones.
+ * dominio salen de /api/solicitudes-dominio/resumen; la de comisiones se
+ * llena en el paso de Comisiones.
  */
 @Component({
   selector: 'app-panel-empleado',
@@ -23,8 +26,16 @@ import { Icono } from '../../../../shared/components/icono/icono';
       <section class="grilla-3">
         <article class="tarjeta cifra">
           <span class="rotulo">Solicitudes pendientes</span>
-          <p class="dato-grande">0</p>
-          <p class="dato-pie">Sin solicitudes de dominio por revisar</p>
+          <p class="dato-grande">{{ dominios()?.pendientes ?? 0 }}</p>
+          <p class="dato-pie">
+            @if (dominios(); as d) {
+              @if (d.pendientes > 0) {
+                {{ d.pendientesRegistro }} de registro · {{ d.pendientesTransferencia }} de transferencia
+              } @else {
+                Sin solicitudes de dominio por revisar
+              }
+            }
+          </p>
         </article>
         <article class="tarjeta cifra">
           <span class="rotulo">Comisiones pendientes</span>
@@ -33,7 +44,7 @@ import { Icono } from '../../../../shared/components/icono/icono';
         </article>
         <article class="tarjeta cifra">
           <span class="rotulo">Solicitudes enviadas</span>
-          <p class="dato-grande">0</p>
+          <p class="dato-grande">{{ dominios()?.enviadasMes ?? 0 }}</p>
           <p class="dato-pie">Al registrador, este mes</p>
         </article>
       </section>
@@ -61,7 +72,14 @@ import { Icono } from '../../../../shared/components/icono/icono';
     .texto-acceso span { white-space: nowrap; }
   `,
 })
-export class PanelEmpleado {
+export class PanelEmpleado implements OnInit {
   private readonly sesion = inject(SesionService);
+  private readonly solicitudes = inject(SolicitudDominioApiService);
+  protected readonly dominios = signal<ResumenSolicitudes | null>(null);
+
+  ngOnInit(): void {
+    this.solicitudes.resumen().subscribe({ next: (r) => this.dominios.set(r), error: () => {} });
+  }
+
   protected readonly nombre = computed(() => this.sesion.actual()?.nombreMostrado.split(' ')[0] ?? '');
 }

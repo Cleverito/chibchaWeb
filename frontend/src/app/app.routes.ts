@@ -26,6 +26,10 @@ import { DetalleBusqueda } from './features/perfiles/components/detalle-busqueda
 import { PagoCliente } from './features/pagos/components/pago-cliente/pago-cliente';
 import { PagoDistribuidor } from './features/pagos/components/pago-distribuidor/pago-distribuidor';
 import { PanelDistribuidor } from './features/pagos/components/panel-distribuidor/panel-distribuidor';
+import { GestionDominios } from './features/dominios/components/gestion-dominios/gestion-dominios';
+import { SolicitudesDominio } from './features/dominios/components/solicitudes-dominio/solicitudes-dominio';
+import { DetalleSolicitud } from './features/dominios/components/detalle-solicitud/detalle-solicitud';
+import { AtenderSolicitud } from './features/dominios/components/atender-solicitud/atender-solicitud';
 
 /**
  * Página de un rol: [ruta, título de la pestaña, componente, datos de la ruta].
@@ -59,6 +63,7 @@ function rutasDeRol(prefijo: string, roles: RolUsuario[], paginas: Pagina[]): Ro
  * Paso 2b: perfil propio del cliente.
  * Paso 2c: búsquedas del empleado.
  * Paso 3: pagos del cliente y del distribuidor.
+ * Paso 4: solicitudes de dominio (cliente) y su atención (empleado).
  */
 export const routes: Routes = [
   {
@@ -84,7 +89,8 @@ export const routes: Routes = [
     ['perfil/modificar', 'Modificar perfil', EditarPerfilPropio, { modo: 'modificar' }],
     ['pagos', 'Pagos', PagoCliente, { modo: 'resumen' }],
     ['pagos/confirmar', 'Confirmar pago', PagoCliente, { modo: 'confirmar' }],
-    ['dominios', 'Dominios'],
+    ['dominios', 'Dominios', GestionDominios, { tipo: 'registro' }],
+    ['dominios/transferencia', 'Dominios', GestionDominios, { tipo: 'transferencia' }],
     ['soporte', 'Soporte'],
   ]),
   ...rutasDeRol('distribuidor', ['DISTRIBUIDOR'], [
@@ -95,7 +101,9 @@ export const routes: Routes = [
     ['inicio', 'Inicio', PanelEmpleado],
     ['busquedas', 'Búsquedas', Busquedas],
     ['busquedas/:id', 'Detalle de perfil', DetalleBusqueda],
-    ['dominios', 'Gestión de dominios'],
+    ['dominios', 'Gestión de dominios', SolicitudesDominio],
+    ['dominios/:id', 'Solicitud de dominio', DetalleSolicitud],
+    ['dominios/:id/atender', 'Atender solicitud', AtenderSolicitud],
     ['comisiones', 'Comisiones'],
   ]),
   ...rutasDeRol('gestor', ['GESTOR_PERFILES'], [

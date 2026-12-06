@@ -129,6 +129,10 @@ El cliente puede pagar el periodo siguiente desde 30 días antes de su fecha de 
 
 Los planes de hosting y sus tarifas se cargan con `schema.sql`: Plata $40.000, Oro $80.000 y Platino $150.000 al mes; las demás periodicidades multiplican el valor mensual.
 
+### Registrador de dominios simulado
+
+Cuando el empleado acepta una solicitud de dominio, el backend genera el XML (DOM-07) y lo "envía" al registrador externo (DOM-06), que es simulado: el XML se escribe en la consola dentro de una línea `REGISTRADOR DE DOMINIOS SIMULADO` y siempre se acepta. El dominio queda en `dominio_tramitado`; un dominio que ya está ahí no se puede volver a solicitar.
+
 ### Correos simulados
 
 El MVP no envía correos reales. Los correos (contraseña temporal de una cuenta nueva, código de recuperación de contraseña) se escriben en la consola del backend dentro de un bloque `CORREO SIMULADO`.
@@ -157,7 +161,7 @@ Se implementa por pasos; cada paso es un commit en `main`.
 | 2b | Perfil del cliente: GDC-00 a 03 (con GDC-04 y el bloqueo por tarjetas rechazadas) | Hecho |
 | 2c | Consultas y búsquedas del empleado: CONS-00 a 04 | Hecho |
 | 3 | Pagos: PAG-01 a 04 (cliente y distribuidor) | Hecho |
-| 4 | Dominios: DOM | Pendiente |
+| 4 | Dominios: DOM-00 a 07 (solicitudes del cliente y su atención por el empleado) | Hecho |
 | 5 | Comisiones: COM | Pendiente |
 | 6 | Soporte: TICK | Pendiente |
 

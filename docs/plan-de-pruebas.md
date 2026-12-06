@@ -161,3 +161,36 @@ Preparación: un cliente con perfil completo, tarjeta y plan asignado por el ges
 | 3.15 | Distribuidor con tarjeta terminada en 9999 | "Transacción fallida"; los dominios siguen pendientes | 31 |
 | 3.16 | En psql: `SELECT tipo_pago, estado, monto, codigo_autorizacion, motivo_rechazo FROM pago;` | Un registro por intento, aprobados y fallidos | — |
 | 3.17 | El cliente abre `localhost:4200/distribuidor/pagos` | Regresa a su inicio | — |
+
+## Paso 4 — Gestión de dominios (DOM)
+
+Preparación: un cliente con perfil completo y una cuenta de empleado con perfil completo (el gestor completa los dos).
+
+| N.º | Prueba | Resultado esperado | Fig. |
+|---|---|---|---|
+| 4.1 | Cliente: menú Dominios | Pestaña "Solicitar registro" con tres opciones, extensión, datos del titular tomados del perfil y aviso | 22 |
+| 4.2 | Enviar sin escribir ninguna opción | "Escribe al menos una opción de dominio" bajo la opción 1; no se envía | 22 |
+| 4.3 | Opción con espacio o punto (`tienda camila`) | "Usa solo letras, números y guiones…" bajo esa opción | 22 |
+| 4.4 | Dos opciones iguales con la misma extensión | "Esta opción ya está en la lista" en la repetida | 22 |
+| 4.5 | `tiendacamila` + .co y `camilaherrera` + .com → Enviar solicitud | "Solicitud registrada" con número SD-…, tipo Registro, las dos opciones, fecha y estado Pendiente | 24 |
+| 4.6 | "Nueva solicitud" | Formulario vacío | 22 |
+| 4.7 | Pestaña "Solicitar transferencia" | Nombre del dominio, código de autorización con ayuda (EPP) y datos del titular | 23 |
+| 4.8 | Transferencia con `mariaruiz` y código vacío | "Ingresa un dominio válido…" y "Este campo es obligatorio." | 23 |
+| 4.9 | Transferencia de `tiendacamila.net` con código `9Kx#p2Rt7Lm` | "Solicitud registrada" de tipo Transferencia | 24 |
+| 4.10 | Accesos rápidos del panel del cliente | "Solicitar registro" abre la primera pestaña y "Solicitar transferencia" la segunda | 10 |
+| 4.11 | Empleado: panel | "Solicitudes pendientes" con el total y cuántas son de registro y de transferencia | 33 |
+| 4.12 | Gestión de dominios | Pestaña "Pendientes (n)" con solicitud, tipo, dominio (+n opciones), cliente, fecha y estado | 40 |
+| 4.13 | "Ver solicitud" de un registro | Opciones "Por verificar", datos del solicitante y "Atender solicitud" | 41 |
+| 4.14 | "Atender solicitud" | La opción 1 tiene "No disponible" y "Disponible"; "Aceptar solicitud" desactivado | 42 |
+| 4.15 | Marcar la opción 1 "No disponible" y la 2 "Disponible" | 1 tachada "No disponible — descartada", 2 "Disponible — seleccionada" y el texto "Verificación completada…" | 42 |
+| 4.16 | "Aceptar solicitud" | "Enviando al registrador" y luego "Solicitud enviada al registrador" con el XML generado | 45, 46 |
+| 4.17 | Consola del backend | Línea `REGISTRADOR DE DOMINIOS SIMULADO` con el mismo XML | — |
+| 4.18 | Pestaña "Enviadas" → ver la solicitud | Insignia Enviada, quién la atendió, dominio enviado y XML; sin botón de atender | 41 |
+| 4.19 | Atender la transferencia | Dominio y código completos; "Aceptar" solo se activa con "Sí, es transferible" | 43 |
+| 4.20 | Marcar "No es transferible" → "Rechazar solicitud" | Ventana con el motivo sugerido; al confirmar, "Solicitud rechazada" | 44 |
+| 4.21 | Registro con todas las opciones descartadas → "Rechazar solicitud" | Motivo sugerido "Ninguna de las … opciones solicitadas está disponible." | 44 |
+| 4.22 | Rechazar con el motivo vacío | "Escribe el motivo del rechazo." y la ventana sigue abierta | 44 |
+| 4.23 | El cliente solicita otra vez un dominio ya enviado | "Este dominio ya está registrado en ChibchaWeb." en esa opción | 22 |
+| 4.24 | Panel del empleado después de enviar | "Solicitudes enviadas" suma 1 (este mes) | 33 |
+| 4.25 | En psql: `SELECT id_solicitud, tipo_tramite, estado, motivo_rechazo FROM solicitud_dominio;` y `SELECT * FROM dominio_tramitado;` | Estados PENDIENTE, ENVIADA y RECHAZADA; un dominio tramitado por solicitud enviada | — |
+| 4.26 | El cliente abre `localhost:4200/empleado/dominios` | Regresa a su inicio | — |

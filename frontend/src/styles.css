@@ -1105,3 +1105,191 @@ button {
 .tarjeta + .tarjeta--pago {
   margin-top: 22px;
 }
+
+/* ---------- Dominios ---------- */
+
+/* Opción de dominio con su prioridad (figuras 41, 42 y 44) */
+.opcion-dominio {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 70px;
+  padding: 12px 18px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+}
+
+.opcion-dominio + .opcion-dominio {
+  margin-top: 12px;
+}
+
+.opcion-dominio.elegida {
+  border: 1.5px solid var(--negro);
+}
+
+.numero-opcion {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--texto);
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.numero-opcion.relleno {
+  border-color: var(--negro);
+  background: var(--negro);
+  color: #ffffff;
+}
+
+.texto-opcion {
+  flex: 1;
+  min-width: 0;
+}
+
+.texto-opcion strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.texto-opcion small {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 14px;
+}
+
+.opcion-dominio.descartada strong {
+  color: var(--texto-tenue);
+  text-decoration: line-through;
+}
+
+.botones-verificacion {
+  display: flex;
+  gap: 10px;
+}
+
+.nota-verificacion {
+  margin-top: 14px;
+  color: var(--texto-suave);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.nota-verificacion strong {
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+
+/* Fila de una opción en el formulario de registro (figura 22) */
+.fila-opcion {
+  display: grid;
+  grid-template-columns: 34px 1fr 145px;
+  gap: 14px;
+  align-items: center;
+}
+
+.fila-opcion + .fila-opcion,
+.error-opcion + .fila-opcion {
+  margin-top: 14px;
+}
+
+.fila-opcion--encabezado {
+  margin-bottom: 10px;
+  color: var(--texto-suave);
+  font-size: 14px;
+}
+
+.fila-opcion--encabezado + .fila-opcion {
+  margin-top: 0;
+}
+
+.fila-opcion--encabezado span:first-child {
+  grid-column: 1 / 3;
+}
+
+.fila-opcion--encabezado span:last-child {
+  grid-column: 3;
+}
+
+.fila-opcion--encabezado span:nth-child(2) {
+  display: none;
+}
+
+.fila-opcion.con-error input {
+  border-color: var(--negro);
+  box-shadow: 0 0 0 1px var(--negro);
+}
+
+.error-opcion {
+  margin: 8px 0 0 48px;
+}
+
+.ayuda-opciones {
+  margin-top: 16px;
+  color: var(--texto-tenue);
+  font-size: 14px;
+}
+
+.nota-tarjeta {
+  color: var(--texto-tenue);
+  font-size: 14px;
+}
+
+.campo + .campo-codigo {
+  margin-top: 18px;
+}
+
+.campo-codigo .ayuda {
+  margin-top: 0;
+}
+
+.opciones-registradas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 16px;
+}
+
+.botones-resultado {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+/* XML enviado al registrador (figura 46) */
+.xml {
+  margin: 0;
+  padding: 18px;
+  overflow-x: auto;
+  border-radius: var(--radio-chico);
+  background: #f5f5f5;
+  color: var(--texto);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 21px;
+  white-space: pre;
+}
+
+.resultado-pago .tarjeta + .tarjeta-xml {
+  margin-top: 22px;
+}
+
+.tarjeta .pregunta {
+  margin-bottom: 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.campo-motivo {
+  margin-top: 18px;
+  text-align: left;
+}
+
+.campo-motivo textarea {
+  min-height: 136px;
+}

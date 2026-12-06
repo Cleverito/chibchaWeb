@@ -84,7 +84,7 @@ import { MiPerfilApiService } from '../../services/mi-perfil-api.service';
             <span class="icono-caja"><app-icono nombre="globo" /></span>
             <span class="texto-acceso"><strong>Solicitar registro de dominio</strong><span>Propón hasta tres opciones de nombre</span></span>
           </a>
-          <a class="acceso" routerLink="/cliente/dominios">
+          <a class="acceso" routerLink="/cliente/dominios/transferencia">
             <span class="icono-caja"><app-icono nombre="flechas" /></span>
             <span class="texto-acceso"><strong>Solicitar transferencia de dominio</strong><span>Trae a ChibchaWeb un dominio que ya tienes</span></span>
           </a>

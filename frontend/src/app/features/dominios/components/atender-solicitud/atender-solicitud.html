@@ -1,0 +1,127 @@
+<div class="contenido contenido--angosto">
+  @if (enviada(); as r) {
+    <section class="resultado-pago">
+      <span class="icono-resultado relleno"><app-icono nombre="cheque" [tamano]="34" [trazo]="2" /></span>
+      <h1>Solicitud enviada al registrador</h1>
+      <p>El dominio quedó registrado en el acumulado del cliente.</p>
+      <div class="tarjeta filas">
+        <div><span>Solicitud</span><strong>{{ r.numero }} · {{ tramite[r.tipo] }}</strong></div>
+        <div><span>Dominio enviado</span><strong>{{ r.dominioEnviado }}</strong></div>
+        <div><span>Cliente</span><strong>{{ r.nombreSolicitante }}</strong></div>
+        <div><span>Estado</span><span class="insignia insignia--chica">Enviada</span></div>
+      </div>
+      <section class="tarjeta tarjeta-xml">
+        <span class="rotulo">XML generado</span>
+        <pre class="xml">{{ r.xmlGenerado }}</pre>
+      </section>
+      <button type="button" class="btn btn--grande" (click)="irALista()">Aceptar</button>
+    </section>
+  } @else {
+    @if (solicitud(); as s) {
+      <a class="volver" [routerLink]="['/empleado/dominios', s.idSolicitud]">
+        <app-icono nombre="atras" [tamano]="16" /> Solicitud {{ s.numero }}
+      </a>
+      <header class="encabezado-pagina">
+        <div>
+          <h1 class="titulo-pagina">Atender solicitud {{ s.numero }}</h1>
+          <p class="subtitulo-pagina">
+            @if (s.tipo === 'REGISTRO') {
+              Verifica la disponibilidad de las opciones en orden de prioridad. Si una opción no está disponible,
+              descártala y continúa con la siguiente.
+            } @else {
+              Verifica que el dominio sea transferible y que el código de autorización sea válido.
+            }
+          </p>
+        </div>
+      </header>
+
+      @if (s.tipo === 'REGISTRO') {
+        <section class="tarjeta">
+          <span class="rotulo">Opciones en orden de prioridad</span>
+          @for (o of s.opciones; track o.idOpcion) {
+            @if (o.idOpcion === siguiente()?.idOpcion) {
+              <app-opcion-dominio [opcion]="o" class="por-verificar">
+                <span class="botones-verificacion">
+                  <button type="button" class="btn btn--secundario btn--chico" [disabled]="verificando()"
+                          (click)="verificarOpcion(o, false)">No disponible</button>
+                  <button type="button" class="btn btn--chico" [disabled]="verificando()"
+                          (click)="verificarOpcion(o, true)">Disponible</button>
+                </span>
+              </app-opcion-dominio>
+            } @else {
+              <app-opcion-dominio [opcion]="o" />
+            }
+          }
+          @let nota = notaVerificacion();
+          <p class="nota-verificacion">{{ nota.antes }}@if (nota.dominio) {<strong>{{ nota.dominio }}</strong>}{{ nota.despues }}</p>
+        </section>
+      } @else {
+        <section class="tarjeta">
+          <span class="rotulo">Dominio a transferir</span>
+          <dl class="lista-datos">
+            <div class="dato"><dt>Dominio</dt><dd>{{ s.nombreDominio }}</dd></div>
+            <div class="dato"><dt>Código de autorización</dt><dd>{{ s.codigoAutorizacion }}</dd></div>
+          </dl>
+        </section>
+        <section class="tarjeta">
+          <span class="rotulo">Verificación</span>
+          <p class="pregunta">¿El dominio es transferible?</p>
+          <div class="selector" role="radiogroup" aria-label="¿El dominio es transferible?">
+            <button type="button" role="radio" [class.activo]="transferible() === true" [attr.aria-checked]="transferible() === true"
+                    (click)="elegirTransferible(true)">Sí, es transferible</button>
+            <button type="button" role="radio" [class.activo]="transferible() === false" [attr.aria-checked]="transferible() === false"
+                    (click)="elegirTransferible(false)">No es transferible</button>
+          </div>
+        </section>
+      }
+
+      <section class="tarjeta">
+        <span class="rotulo">Datos del solicitante</span>
+        <dl class="lista-datos">
+          <div class="dato"><dt>Cliente</dt><dd>{{ s.nombreSolicitante }}</dd></div>
+          <div class="dato"><dt>Correo de contacto</dt><dd>{{ s.correoSolicitante }}</dd></div>
+          @if (s.tipo === 'REGISTRO') {
+            <div class="dato"><dt>Fecha de solicitud</dt><dd>{{ fechaLarga(s.fechaSolicitud) }}</dd></div>
+            <div class="dato"><dt>Tipo</dt><dd>{{ tramite[s.tipo] }}</dd></div>
+          }
+        </dl>
+      </section>
+
+      <div class="acciones">
+        <button type="button" class="btn btn--secundario" (click)="abrirRechazo()">Rechazar solicitud</button>
+        <button type="button" class="btn" [disabled]="!puedeAceptar() || enviando()" (click)="aceptarSolicitud()">Aceptar solicitud</button>
+      </div>
+    } @else if (error(); as mensaje) {
+      <a class="volver" routerLink="/empleado/dominios"><app-icono nombre="atras" [tamano]="16" /> Solicitudes de dominio</a>
+      <div class="vacio">{{ mensaje }}</div>
+    }
+  }
+</div>
+
+@if (rechazando()) {
+  <app-modal tipo="confirmar" [titulo]="'¿Rechazar la solicitud ' + solicitud()?.numero + '?'" textoAceptar="Rechazar solicitud"
+             (aceptar)="rechazarSolicitud()" (cancelar)="rechazando.set(false)">
+    <p class="modal-mensaje">La solicitud quedará en estado <strong>Rechazada</strong> y no se enviará al registrador.</p>
+    <div class="campo campo-motivo" [class.con-error]="errorMotivo()">
+      <label for="motivo-rechazo">Motivo del rechazo</label>
+      <textarea id="motivo-rechazo" maxlength="300" placeholder="Explica al cliente por qué se rechaza la solicitud"
+                [value]="motivo()" (input)="motivo.set(leer($event)); errorMotivo.set(null)"></textarea>
+      @if (errorMotivo(); as e) { <span class="error-campo">{{ e }}</span> }
+    </div>
+  </app-modal>
+} @else if (enviando()) {
+  <app-modal tipo="procesando" titulo="Enviando al registrador">
+    <p class="modal-mensaje">
+      Generando el archivo XML de la solicitud <strong>{{ solicitud()?.numero }}</strong> y enviándolo al registrador de dominios externo.
+    </p>
+    <p class="modal-nota">No cierres ni actualices esta ventana.</p>
+  </app-modal>
+} @else if (rechazada(); as r) {
+  <app-modal tipo="exito" titulo="Solicitud rechazada" (aceptar)="irALista()">
+    <p class="modal-mensaje">La solicitud <strong>{{ r.numero }}</strong> quedó en estado Rechazada con el motivo registrado.</p>
+  </app-modal>
+} @else if (falloEnvio(); as mensaje) {
+  <app-modal tipo="alerta" titulo="No se pudo atender la solicitud" (aceptar)="falloEnvio.set(null)">
+    <p class="modal-mensaje">{{ mensaje }}</p>
+  </app-modal>
+}

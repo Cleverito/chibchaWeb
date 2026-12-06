@@ -76,14 +76,14 @@ Paquete base del backend: `com.chibchaweb`. Componentes del frontend: `frontend/
 
 | Código | Caso de uso | Actor | Paquete | Servicio.método | Componente Angular |
 |---|---|---|---|---|---|
-| DOM-00 | Desplegar interfaz de gestión de dominios | Cliente | — | — | `dominios/GestionDominiosComponent` |
-| DOM-01 | Crear solicitud de registro de dominio | Cliente | `dominios` | `SolicitudDominioService.solicitarRegistro` | `dominios/SolicitudRegistroFormComponent` |
-| DOM-02 | Crear solicitud de transferencia de dominio | Cliente | `dominios` | `SolicitudDominioService.solicitarTransferencia` | `dominios/SolicitudTransferenciaFormComponent` |
-| DOM-03 | Visualizar solicitudes de dominio | Empleado | `dominios` | `SolicitudDominioService.listarSolicitudes` | `dominios/SolicitudesDominioComponent` |
-| DOM-04 | Consultar solicitud particular | Empleado | `dominios` | `SolicitudDominioService.consultarSolicitud` | `dominios/AtencionSolicitudComponent` |
-| DOM-05 | Rechazar solicitud | Empleado | `dominios` | `SolicitudDominioService.verificarOpcion`, `rechazarSolicitud` | `dominios/AtencionSolicitudComponent` |
-| DOM-06 | Enviar solicitud al registrador | Empleado, registrador externo | `dominios` | `SolicitudDominioService.enviarSolicitud` (`RegistradorDominios.enviar`) | `dominios/AtencionSolicitudComponent` |
-| DOM-07 | Generar XML de solicitud | Sistema | `dominios` | `GeneradorXmlSolicitud.generar` | — |
+| DOM-00 | Desplegar interfaz de gestión de dominios | Cliente | — | — | `dominios/GestionDominios` (pestañas registro y transferencia) |
+| DOM-01 | Crear solicitud de registro de dominio | Cliente | `dominios` | `SolicitudDominioService.solicitarRegistro` (`SolicitudRegistro.agregarOpcion`) | `dominios/GestionDominios` |
+| DOM-02 | Crear solicitud de transferencia de dominio | Cliente | `dominios` | `SolicitudDominioService.solicitarTransferencia` | `dominios/GestionDominios` |
+| DOM-03 | Visualizar solicitudes de dominio | Empleado | `dominios` | `SolicitudDominioService.listarSolicitudes`, `resumen` | `dominios/SolicitudesDominio`, `perfiles/PanelEmpleado` |
+| DOM-04 | Consultar solicitud particular | Empleado | `dominios` | `SolicitudDominioService.consultarSolicitud` | `dominios/DetalleSolicitud` |
+| DOM-05 | Atender solicitud (verificar, aceptar o rechazar) | Empleado | `dominios` | `SolicitudDominioService.verificarOpcion`, `enviarSolicitud`, `rechazarSolicitud` | `dominios/AtenderSolicitud` |
+| DOM-06 | Enviar solicitud al registrador | Sistema, registrador externo | `dominios` | `RegistradorDominios.enviar` (`RegistradorDominiosSimulado`, Adapter) | — |
+| DOM-07 | Generar XML de solicitud | Sistema | `dominios` | `GeneradorXmlSolicitud.generar` (`GeneradorXmlSolicitudTexto`, Adapter) | — |
 
 ## Módulo 7 — Comisiones a distribuidores (COM)
 

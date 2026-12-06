@@ -1,0 +1,130 @@
+<div class="contenido contenido--angosto">
+  @if (registrada(); as s) {
+    <section class="resultado-pago">
+      <span class="icono-resultado relleno"><app-icono nombre="cheque" [tamano]="34" [trazo]="2" /></span>
+      <h1>Solicitud registrada</h1>
+      <p>Tu solicitud quedó en estado pendiente de revisión.</p>
+      <div class="tarjeta filas filas--holgadas">
+        <div><span>Número de solicitud</span><strong>{{ s.numero }}</strong></div>
+        <div><span>Tipo</span><strong>{{ tramite[s.tipo] }}</strong></div>
+        @if (s.tipo === 'REGISTRO') {
+          <div>
+            <span>Opciones</span>
+            <strong class="opciones-registradas">
+              @for (o of opcionesTexto(s); track o) { <span>{{ o }}</span> }
+            </strong>
+          </div>
+        } @else {
+          <div><span>Dominio</span><strong>{{ s.nombreDominio }}</strong></div>
+        }
+        <div><span>Fecha</span><strong>{{ fechaLarga(s.fechaSolicitud) }}</strong></div>
+        <div><span>Estado</span><span class="insignia insignia--chica insignia--tenue">Pendiente</span></div>
+      </div>
+      <div class="botones-resultado">
+        <button type="button" class="btn btn--secundario" (click)="nuevaSolicitud()">Nueva solicitud</button>
+        <button type="button" class="btn" (click)="irA('/cliente/inicio')">Volver al inicio</button>
+      </div>
+    </section>
+  } @else {
+    <div class="pestanas" role="tablist" aria-label="Tipo de solicitud">
+      <button type="button" role="tab" [class.activa]="pestana() === 'registro'" [attr.aria-selected]="pestana() === 'registro'"
+              (click)="seleccionar('registro')">Solicitar registro</button>
+      <button type="button" role="tab" [class.activa]="pestana() === 'transferencia'"
+              [attr.aria-selected]="pestana() === 'transferencia'" (click)="seleccionar('transferencia')">Solicitar transferencia</button>
+    </div>
+
+    <form novalidate (submit)="enviarFormulario($event)">
+      @if (pestana() === 'registro') {
+        <header class="encabezado-pagina">
+          <div>
+            <h1 class="titulo-pagina">Solicitar registro de dominio</h1>
+            <p class="subtitulo-pagina">
+              Propón hasta tres nombres en orden de prioridad. Si la primera opción no está disponible, se usará la siguiente.
+            </p>
+          </div>
+        </header>
+
+        <section class="tarjeta">
+          <span class="rotulo">Opciones de dominio</span>
+          <div class="fila-opcion fila-opcion--encabezado">
+            <span>Prioridad</span><span></span><span>Extensión</span>
+          </div>
+          @for (placeholder of placeholders; track $index; let i = $index) {
+            <div class="fila-opcion" [class.con-error]="error('Opción ' + (i + 1))">
+              <span class="numero-opcion" [class.relleno]="i === 0">{{ i + 1 }}</span>
+              <div class="campo">
+                <input type="text" [id]="'opcion-' + i" [placeholder]="placeholder" [value]="nombres()[i]"
+                       autocomplete="off" [attr.aria-label]="'Opción ' + (i + 1)"
+                       (input)="cambiarNombre(i, leer($event))" />
+              </div>
+              <div class="campo">
+                <select [value]="extensionesElegidas()[i]" [attr.aria-label]="'Extensión de la opción ' + (i + 1)"
+                        (change)="cambiarExtension(i, leer($event))">
+                  @for (ext of extensiones; track ext) {
+                    <option [value]="ext" [selected]="ext === extensionesElegidas()[i]">{{ ext }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+            @if (error('Opción ' + (i + 1)); as e) {
+              <span class="error-campo error-opcion">{{ e }}</span>
+            }
+          }
+          <p class="ayuda-opciones">Mínimo una opción y máximo tres. No se permiten nombres repetidos.</p>
+        </section>
+
+        <app-datos-titular [nombre]="titular().nombre" [correo]="titular().correo" />
+
+        <p class="aviso">
+          <app-icono nombre="info" [tamano]="18" />
+          <span>Un empleado de ChibchaWeb verificará la disponibilidad de tus opciones y enviará la solicitud al registrador de dominios.</span>
+        </p>
+      } @else {
+        <header class="encabezado-pagina">
+          <div>
+            <h1 class="titulo-pagina">Solicitar transferencia de dominio</h1>
+            <p class="subtitulo-pagina">Trae a ChibchaWeb un dominio que ya tienes registrado con otro proveedor.</p>
+          </div>
+        </header>
+
+        <section class="tarjeta">
+          <span class="rotulo">Datos del dominio</span>
+          <div class="campo" [class.con-error]="error('Nombre del dominio')">
+            <label for="nombre-dominio">Nombre del dominio</label>
+            <input id="nombre-dominio" type="text" placeholder="Ej. misitio.com" autocomplete="off" [value]="nombreDominio()"
+                   (input)="nombreDominio.set(leer($event)); limpiarError('Nombre del dominio')" />
+            @if (error('Nombre del dominio'); as e) { <span class="error-campo">{{ e }}</span> }
+          </div>
+          <div class="campo campo-codigo" [class.con-error]="error('Código de autorización')">
+            <label for="codigo-autorizacion">Código de autorización</label>
+            <input id="codigo-autorizacion" type="text" placeholder="Ej. 7Gh#k2Lp9xQ" autocomplete="off" [value]="codigo()"
+                   (input)="codigo.set(leer($event)); limpiarError('Código de autorización')" />
+            @if (error('Código de autorización'); as e) {
+              <span class="error-campo">{{ e }}</span>
+            } @else {
+              <span class="ayuda">Es el código de transferencia (EPP) que te entrega tu proveedor actual.</span>
+            }
+          </div>
+        </section>
+
+        <app-datos-titular [nombre]="titular().nombre" [correo]="titular().correo" />
+
+        <p class="aviso">
+          <app-icono nombre="info" [tamano]="18" />
+          <span>Un empleado de ChibchaWeb revisará la elegibilidad del dominio y el código de autorización antes de enviarla al registrador.</span>
+        </p>
+      }
+
+      <div class="acciones">
+        <button type="button" class="btn btn--secundario" (click)="irA('/cliente/inicio')">Cancelar</button>
+        <button type="submit" class="btn" [disabled]="enviando()">Enviar solicitud</button>
+      </div>
+    </form>
+  }
+</div>
+
+@if (falloEnvio(); as mensaje) {
+  <app-modal tipo="alerta" titulo="No se pudo registrar la solicitud" (aceptar)="falloEnvio.set(null)">
+    <p class="modal-mensaje">{{ mensaje }}</p>
+  </app-modal>
+}
