@@ -1,0 +1,119 @@
+# Plan de pruebas final
+
+Pruebas manuales para hacer cuando el sistema esté completo, sobre el último commit y con los datos de demostración cargados. Cada paso del plan de implementación agrega aquí sus pruebas.
+
+Para cada prueba se anota el resultado: ✅ funciona, ❌ falla (con la captura y el número de la prueba).
+
+## Antes de empezar
+
+1. `git pull` con el backend, `ng serve` y los editores cerrados.
+2. Recrear la base de datos (ver README) y cargar los datos de demostración.
+3. Arrancar el backend y el frontend.
+4. Tener a la vista la consola del backend: ahí salen la contraseña del administrador, los correos simulados (contraseñas temporales y códigos de recuperación) y las respuestas de la entidad financiera simulada.
+
+Datos útiles:
+
+| Dato | Valor |
+|---|---|
+| Tarjeta que la entidad simulada **aprueba** | Cualquier número con los dígitos de su franquicia, por ejemplo `4716 3302 8812 5503` (Visa) |
+| Tarjeta que la entidad simulada **rechaza** | Cualquier número terminado en `0000`, por ejemplo `4716 3302 8812 0000` |
+| Vencimiento válido | Un mes futuro, por ejemplo `11/29` |
+| Precios de los planes (mensual) | Plata $40.000 · Oro $80.000 · Platino $150.000 |
+
+---
+
+## Paso 1 — Seguridad (AUTH y GDU)
+
+### AUTH-01 / AUTH-02 Iniciar sesión
+
+| N.º | Prueba | Resultado esperado | Fig. |
+|---|---|---|---|
+| 1.1 | Iniciar sesión con los campos vacíos | Los dos campos marcados con su mensaje | 91 |
+| 1.2 | Correo existente y contraseña incorrecta | "Usuario o contraseña incorrectos" con "Te quedan 4 intentos" | 92 |
+| 1.3 | Correo que no existe | "Usuario o contraseña incorrectos" sin contar intentos | 92 |
+| 1.4 | Cinco contraseñas incorrectas seguidas | "Cuenta suspendida temporalmente" con cuenta regresiva de 5 minutos | 93 |
+| 1.5 | Contraseña correcta durante el bloqueo | Sigue bloqueada hasta que pasen los 5 minutos | 93 |
+| 1.6 | Contraseña correcta | Ventana "Hola, …" con el rol y entrada al panel del rol | 94 |
+| 1.7 | Entrar con una cuenta suspendida por el administrador | "Cuenta suspendida" | — |
+| 1.8 | Con una sesión de empleado, escribir `localhost:4200/admin/usuarios` | Regresa al inicio de su rol | — |
+| 1.9 | Cerrar sesión y usar "atrás" en el navegador | Pide iniciar sesión de nuevo | — |
+
+### AUTH-03 Recuperar contraseña
+
+| N.º | Prueba | Resultado esperado | Fig. |
+|---|---|---|---|
+| 1.10 | Pedir el código con un correo registrado | Pasa a "Revisa tu correo"; el código sale en la consola (CORREO SIMULADO) | 95, 96 |
+| 1.11 | Pedir el código con un correo no registrado | Pasa igual a "Revisa tu correo" (no revela si existe) y no sale correo en la consola | 96 |
+| 1.12 | Código incorrecto | "Código no válido" | 97 |
+| 1.13 | "Reenviar código" y usar el código anterior | El código anterior ya no sirve | 97 |
+| 1.14 | Código correcto | Pasa a "Crea una nueva contraseña" | 98 |
+| 1.15 | Contraseña sin mayúscula ni número | "La contraseña no cumple los requisitos" indicando lo que falta | 99 |
+| 1.16 | Contraseñas que no coinciden | El requisito "Ambas contraseñas coinciden" sin marcar y error en el campo | 98 |
+| 1.17 | Contraseña válida | "Contraseña restablecida"; se puede entrar con la nueva | 100 |
+
+### GDU Gestión de usuarios (administrador)
+
+| N.º | Prueba | Resultado esperado | Fig. |
+|---|---|---|---|
+| 1.18 | Panel del administrador | Cifras de cuentas, perfiles por completar, suspendidas y las 3 cuentas más recientes | 78 |
+| 1.19 | Crear un empleado con rol Soporte técnico | "Usuario creado"; contraseña temporal en la consola | 80, 81, 83 |
+| 1.20 | Crear un cliente y un distribuidor | El rol queda fijo según el tipo de perfil | 81 |
+| 1.21 | Crear un usuario con un correo existente (con mayúsculas distintas) | "El usuario ya existe" | 82 |
+| 1.22 | Buscar por parte del correo y filtrar por rol | Solo las cuentas que coinciden; "Mostrando N de M" | 79 |
+| 1.23 | Consultar un usuario | Credenciales, rol y estado, perfil de negocio asociado | 84 |
+| 1.24 | Modificar rol entre roles de empleado | "Cambios guardados"; "Valor anterior" mientras se edita | 85 |
+| 1.25 | Modificar el correo por uno de otra cuenta | "Datos de acceso en uso" | 86 |
+| 1.26 | Suspender una cuenta | Insignia "Suspendida"; esa cuenta no puede entrar | 79 |
+| 1.27 | Eliminar una cuenta | Confirmación y "Usuario eliminado" con la hora; ya no aparece en la lista | 87, 88 |
+| 1.28 | El administrador intenta modificar o eliminar su propia cuenta | No aparecen las opciones | 79 |
+
+## Paso 2a — Gestión de perfiles de negocio (gestor de perfiles, GDP)
+
+Preparación: crear con el administrador un gestor de perfiles, un empleado de soporte técnico, un distribuidor y un cliente; entrar con el gestor.
+
+| N.º | Prueba | Resultado esperado | Fig. |
+|---|---|---|---|
+| 2.1 | Panel del gestor | Perfiles por completar, activos por tipo, modificaciones del mes y lista de pendientes | 50 |
+| 2.2 | Pestañas Empleados / Distribuidores / Clientes y búsqueda | Columnas de cada tipo; pendientes primero; pie "N perfiles · M por completar" | 51 |
+| 2.3 | Completar empleado con letras en el documento y teléfono corto | "Hay datos con formato incorrecto" con los campos y sus reglas; campos marcados | 53 |
+| 2.4 | Completar empleado de soporte sin nivel | Error "Obligatorio para soporte técnico" | 52 |
+| 2.5 | Completar empleado con datos correctos | "Perfil de empleado creado" con cargo, nivel y estado Activo | 54 |
+| 2.6 | Completar otro perfil con un documento ya usado | "El perfil ya existe" | — |
+| 2.7 | Entrar con el empleado de soporte | La barra superior muestra "Soporte técnico · Nivel N" | — |
+| 2.8 | Modificar empleado: teléfono y nivel | "Valor anterior" bajo los campos; documento y fecha de ingreso bloqueados | 55 |
+| 2.9 | Consultar el empleado | Datos, datos laborales e historial ("Teléfono actualizado, Nivel 1 → Nivel 2 · L. Méndez") | 56 |
+| 2.10 | Completar distribuidor con tarjeta terminada en 0000 | "No pudimos validar la tarjeta"; el perfil sigue pendiente | — |
+| 2.11 | Completar distribuidor con tarjeta válida | "Perfil de distribuidor creado" con categoría Básico, 10 % y la tarjeta | 59 |
+| 2.12 | Modificar distribuidor: dominios tramitados a 101 | Aviso del umbral; al guardar "Básico → Premium" y "10 % → 15 %" | 60, 61 |
+| 2.13 | Consultar distribuidor | Categoría vigente, "Premium desde", tarjeta asociada | 62 |
+| 2.14 | Completar cliente: datos, sitio web, plan y periodicidad | "Perfil de cliente creado" con plan y sitio | 64 |
+| 2.15 | Completar cliente con un dominio ya registrado | "El dominio ya está registrado" | — |
+| 2.16 | Modificar cliente: cambiar plan y periodicidad | "Valor anterior" y "Perfil de cliente actualizado" | 65 |
+| 2.17 | Guardar con el backend apagado | "No fue posible guardar los cambios" | 66 |
+| 2.18 | Consultar cliente | Plan, próximo vencimiento, medio de pago, sitio y dominios | 67 |
+| 2.19 | Eliminar empleado | Confirmación con documento, cargo y cuenta; resultado con perfil Inactivo, cuenta Suspendida y sesiones cerradas | 57, 58 |
+| 2.20 | Eliminar distribuidor | Confirmación con NIT y categoría | 63 |
+| 2.21 | Eliminar cliente con origen "Solicitud del cliente" y referencia | Confirmación con plan y sitio; el historial guarda el origen | 68 |
+| 2.22 | Entrar con una cuenta cuyo perfil fue eliminado | "Cuenta suspendida" | — |
+| 2.23 | Con la sesión del gestor, escribir `localhost:4200/admin/usuarios` | Regresa al inicio del gestor | — |
+
+## Paso 2b — Perfil del cliente (GDC)
+
+Preparación: crear con el administrador un cliente nuevo y entrar con él (contraseña temporal en la consola).
+
+| N.º | Prueba | Resultado esperado | Fig. |
+|---|---|---|---|
+| 2b.1 | Primer ingreso del cliente | Lleva a "Completa tu perfil", con la barra sin menú | 11 |
+| 2b.2 | Escribir `localhost:4200/cliente/perfil` con el perfil sin completar | Regresa a "Completa tu perfil" | 11 |
+| 2b.3 | Enviar con el teléfono corto y sin código postal | Mensajes bajo cada campo ("Ingresa un número de 10 dígitos…"), sin ventana | 16 |
+| 2b.4 | Enviar con datos válidos | Ventana "Validando tus datos" mientras responde la entidad | 12 |
+| 2b.5 | Tarjeta terminada en 0000 | "No pudimos validar tu tarjeta" con los últimos 4 dígitos y "Te quedan 4 intentos"; el perfil no se guarda | 13 |
+| 2b.6 | Cinco tarjetas rechazadas seguidas | "Cuenta suspendida temporalmente"; durante 5 minutos tampoco puede iniciar sesión | 13 |
+| 2b.7 | Tarjeta válida | "¡Tu perfil quedó registrado!" y entra al panel con el menú completo | 14 |
+| 2b.8 | Panel del cliente sin plan asignado | "Próximo pago" y "Plan de hosting" indican que el plan lo asigna el gestor | 10 |
+| 2b.9 | El gestor asigna un plan (GDP-10) y el cliente vuelve a su panel | Próximo pago con el monto y la fecha; plan y periodicidad | 10 |
+| 2b.10 | Mi perfil | Datos personales, dirección, sitio web, tarjeta enmascarada y plan | 15 |
+| 2b.11 | Modificar perfil: teléfono y dirección | "Cambios guardados"; el documento no se puede cambiar | 16 |
+| 2b.12 | Modificar perfil: "Reemplazar tarjeta" con una tarjeta válida | La tarjeta nueva aparece en Mi perfil; la anterior queda inactiva | 16 |
+| 2b.13 | "Reemplazar tarjeta" y luego "Conservar tarjeta actual" | Se guarda sin pedir los datos de la tarjeta | 16 |
+| 2b.14 | El cliente intenta abrir `localhost:4200/gestor/perfiles` | Regresa a su inicio | — |

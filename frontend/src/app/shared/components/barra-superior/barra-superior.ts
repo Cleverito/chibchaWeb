@@ -18,6 +18,8 @@ import { SesionService } from '../../../core/services/sesion.service';
 })
 export class BarraSuperior {
   readonly soloLogo = input(false);
+  /** Usuario y Cerrar sesión, sin el menú (cliente que aún no completa su perfil). */
+  readonly sinMenu = input(false);
 
   private readonly sesion = inject(SesionService);
   protected readonly usuario = this.sesion.actual;

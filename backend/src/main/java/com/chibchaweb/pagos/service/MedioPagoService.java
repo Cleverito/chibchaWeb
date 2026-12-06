@@ -58,7 +58,8 @@ public class MedioPagoService {
         }
 
         ResultadoAutorizacion resultado = procesadorPago.verificarTarjeta(
-                new DatosTarjeta(solicitud.titular(), numero, solicitud.franquicia(), vencimiento));
+                new DatosTarjeta(solicitud.titular(), numero, solicitud.franquicia(), vencimiento,
+                        solicitud.cvv()));
         if (!resultado.aprobada()) {
             throw new ErrorNegocio("TARJETA_RECHAZADA", resultado.motivo(),
                     Map.of("ultimosDigitos", numero.substring(numero.length() - 4)));

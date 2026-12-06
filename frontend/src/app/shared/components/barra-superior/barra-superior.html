@@ -5,7 +5,7 @@
   </a>
 
   @if (!soloLogo() && usuario(); as u) {
-    <nav class="menu">
+    <nav class="menu" [class.oculto]="sinMenu()">
       @for (opcion of menu(); track opcion.ruta) {
         <a [routerLink]="opcion.ruta" routerLinkActive="activa">{{ opcion.etiqueta }}</a>
       }

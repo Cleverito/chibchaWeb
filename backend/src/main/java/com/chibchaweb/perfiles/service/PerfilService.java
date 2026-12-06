@@ -234,26 +234,76 @@ public class PerfilService {
 
     // --------------------------------------------------------------- Cliente
 
-    /**
-     * GDP-09 (y GDC-01 en el paso 2b): datos personales, sitio web y plan.
-     * Si llega una tarjeta, se verifica con GDC-04. Si algo falla no se guarda nada.
-     */
+    /** GDP-09: el gestor completa el perfil de un cliente con su plan de hosting. */
     @Transactional
     public PerfilDetalleResponse completarPerfilCliente(Long idPerfil, PerfilClienteRequest solicitud,
                                                         Long idGestor) {
+        return completarCliente(idPerfil, solicitud, idGestor, false);
+    }
+
+    /**
+     * GDC-01: el cliente completa su propio perfil con su sitio web y su
+     * tarjeta (GDC-04). El plan lo asigna el gestor de perfiles.
+     */
+    @Transactional
+    public PerfilDetalleResponse completarPerfilPropio(Long idUsuario, PerfilClienteRequest solicitud) {
+        PerfilClienteRequest sinPlan = new PerfilClienteRequest(solicitud.datos(), solicitud.sitioWeb(),
+                solicitud.tarjeta(), null, null);
+        return completarCliente(obtenerIdPerfil(idUsuario), sinPlan, idUsuario, true);
+    }
+
+    /** GDC-02: el cliente modifica su propio perfil; no puede cambiar su plan. */
+    @Transactional
+    public PerfilDetalleResponse modificarPerfilPropio(Long idUsuario, PerfilClienteRequest solicitud) {
+        PerfilClienteRequest sinPlan = new PerfilClienteRequest(solicitud.datos(), solicitud.sitioWeb(),
+                solicitud.tarjeta(), null, null);
+        return modificarPerfilCliente(obtenerIdPerfil(idUsuario), sinPlan, idUsuario);
+    }
+
+    /** GDC-03: el perfil del cliente que tiene la sesión. */
+    @Transactional(readOnly = true)
+    public PerfilDetalleResponse consultarPerfilPropio(Long idUsuario) {
+        return aDetalle(buscar(obtenerIdPerfil(idUsuario)));
+    }
+
+    /**
+     * Los casos de uso del cliente toman el idUsuario del token y con él
+     * obtienen su perfil; el cliente nunca envía un idPerfil.
+     */
+    @Transactional(readOnly = true)
+    public Long obtenerIdPerfil(Long idUsuario) {
+        return perfilRepository.buscarPorUsuario(idUsuario)
+                .map(Perfil::getIdPerfil)
+                .orElseThrow(() -> new RecursoNoEncontrado("Tu cuenta no tiene perfil de negocio."));
+    }
+
+    /**
+     * Datos personales, sitio web y plan (gestor) o tarjeta (cliente). Si algo
+     * falla, incluida la verificación de la tarjeta, no se guarda nada.
+     */
+    private PerfilDetalleResponse completarCliente(Long idPerfil, PerfilClienteRequest solicitud, Long idActor,
+                                                   boolean porElCliente) {
         PerfilCliente perfil = buscar(idPerfil, PerfilCliente.class);
         Map<String, String> faltantes = new LinkedHashMap<>();
-        validarPlan(solicitud, faltantes);
+        if (porElCliente) {
+            if (solicitud.tarjeta() == null) {
+                faltantes.put("Tarjeta de crédito", "Obligatorio");
+            }
+        } else {
+            validarPlan(solicitud, faltantes);
+        }
         validarSitio(solicitud, faltantes, true);
         DatosPerfil datos = aDatos(solicitud.datos());
         exigirDocumentoLibre(datos, idPerfil);
         validarJuntos(() -> perfil.completar(datos), faltantes);
-        perfil.contratarPlan(planHostingService.obtenerPlan(solicitud.plan()), solicitud.periodicidad());
+        if (solicitud.plan() != null && solicitud.periodicidad() != null) {
+            perfil.contratarPlan(planHostingService.obtenerPlan(solicitud.plan()), solicitud.periodicidad());
+        }
         sitioWebService.registrarSitio(idPerfil, solicitud.sitioWeb());
         if (solicitud.tarjeta() != null) {
             medioPagoService.registrarTarjeta(idPerfil, solicitud.tarjeta());
         }
-        return guardarCompletado(perfil, idGestor);
+        return guardarCompletado(perfil, idActor);
     }
 
     /** GDP-10 (y GDC-02): datos personales y, si llegan, plan, sitio web y tarjeta nueva. */

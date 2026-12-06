@@ -3,7 +3,7 @@ import { Routes } from '@angular/router';
 
 import { RolUsuario } from './core/modelos/rol-usuario';
 import { sesionGuard } from './core/guards/sesion.guard';
-import { Marco } from './shared/components/marco/marco';
+import { Marco, MarcoSinMenu } from './shared/components/marco/marco';
 import { MarcoPublico } from './shared/components/marco-publico/marco-publico';
 import { EnConstruccion } from './shared/components/en-construccion/en-construccion';
 import { IniciarSesion } from './features/seguridad/components/iniciar-sesion/iniciar-sesion';
@@ -17,6 +17,9 @@ import { PanelGestor } from './features/perfiles/components/panel-gestor/panel-g
 import { GestionPerfiles } from './features/perfiles/components/gestion-perfiles/gestion-perfiles';
 import { ConsultarPerfil } from './features/perfiles/components/consultar-perfil/consultar-perfil';
 import { EditarPerfil } from './features/perfiles/components/editar-perfil/editar-perfil';
+import { PanelCliente } from './features/perfiles/components/panel-cliente/panel-cliente';
+import { MiPerfil } from './features/perfiles/components/mi-perfil/mi-perfil';
+import { EditarPerfilPropio } from './features/perfiles/components/editar-perfil-propio/editar-perfil-propio';
 
 /**
  * Página de un rol: [ruta, título de la pestaña, componente, datos de la ruta].
@@ -47,6 +50,7 @@ function rutasDeRol(prefijo: string, roles: RolUsuario[], paginas: Pagina[]): Ro
  * del plan reemplaza el componente de sus rutas por la pantalla real.
  * Paso 1: inicio de sesión, recuperar contraseña y gestión de usuarios.
  * Paso 2a: gestión de perfiles de negocio (gestor de perfiles).
+ * Paso 2b: perfil propio del cliente.
  */
 export const routes: Routes = [
   {
@@ -58,9 +62,18 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'iniciar-sesion' },
     ],
   },
+  // El cliente que aún no completa su perfil lo hace sin el menú (figura 11).
+  {
+    path: 'cliente/completar-perfil',
+    component: MarcoSinMenu,
+    canActivate: [sesionGuard],
+    data: { roles: ['CLIENTE'] },
+    children: [{ path: '', title: 'Completa tu perfil', component: EditarPerfilPropio, data: { modo: 'completar' } }],
+  },
   ...rutasDeRol('cliente', ['CLIENTE'], [
-    ['inicio', 'Inicio'],
-    ['perfil', 'Mi perfil'],
+    ['inicio', 'Inicio', PanelCliente],
+    ['perfil', 'Mi perfil', MiPerfil],
+    ['perfil/modificar', 'Modificar perfil', EditarPerfilPropio, { modo: 'modificar' }],
     ['pagos', 'Pagos'],
     ['dominios', 'Dominios'],
     ['soporte', 'Soporte'],

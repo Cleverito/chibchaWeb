@@ -126,3 +126,7 @@
 .salir:hover {
   color: #ffffff;
 }
+
+.menu.oculto {
+  visibility: hidden;
+}

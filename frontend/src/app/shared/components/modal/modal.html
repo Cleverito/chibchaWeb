@@ -7,6 +7,9 @@
           <span class="icono relleno"><app-icono nombre="cheque" [tamano]="24" [trazo]="2" /></span>
         }
       }
+      @case ('procesando') {
+        <span class="giro giro--grande" aria-hidden="true"></span>
+      }
       @case ('exito') {
         <span class="icono relleno"><app-icono nombre="cheque" [tamano]="24" [trazo]="2" /></span>
       }
@@ -25,7 +28,7 @@
       </div>
     } @else if (tipo() === 'cargando') {
       <p class="cargando"><span class="giro" aria-hidden="true"></span><ng-content select="[cargando]" /></p>
-    } @else if (conBoton()) {
+    } @else if (conBoton() && tipo() !== 'procesando') {
       <button type="button" class="btn btn--bloque aceptar" (click)="aceptar.emit()">{{ textoAceptar() }}</button>
     }
   </section>

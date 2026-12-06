@@ -18,11 +18,11 @@ Paquete base del backend: `com.chibchaweb`. Componentes del frontend: `frontend/
 
 | Código | Caso de uso | Actor | Paquete | Servicio.método | Componente Angular |
 |---|---|---|---|---|---|
-| GDC-00 | Desplegar interfaz de gestión de perfil de cliente | Cliente | — | — | `perfiles/GestionPerfilClienteComponent` |
-| GDC-01 | Crear perfil de cliente | Cliente | `perfiles` | `PerfilService.completarPerfilCliente` | `perfiles/PerfilClienteFormComponent` |
-| GDC-02 | Modificar perfil de cliente | Cliente | `perfiles` | `PerfilService.modificarPerfilCliente` | `perfiles/PerfilClienteFormComponent` |
-| GDC-03 | Consultar perfil propio de cliente | Cliente | `perfiles` | `PerfilService.consultarPerfil` | `perfiles/DetallePerfilComponent` |
-| GDC-04 | Validar dirección y tarjeta de crédito | Sistema | `pagos`, `perfiles` | `MedioPagoService.registrarTarjeta`, `Direccion.esValida` | — |
+| GDC-00 | Desplegar interfaz de gestión de perfil de cliente | Cliente | — | — | `perfiles/PanelCliente`, `perfiles/MiPerfil` |
+| GDC-01 | Crear perfil de cliente | Cliente | `perfiles` | `PerfilClienteService.completarPerfil` → `PerfilService.completarPerfilPropio` | `perfiles/EditarPerfilPropio`, `perfiles/FormPerfilPropio` |
+| GDC-02 | Modificar perfil de cliente | Cliente | `perfiles` | `PerfilClienteService.modificarPerfil` → `PerfilService.modificarPerfilPropio` | `perfiles/EditarPerfilPropio`, `perfiles/FormPerfilPropio` |
+| GDC-03 | Consultar perfil propio de cliente | Cliente | `perfiles` | `PerfilService.consultarPerfilPropio` | `perfiles/MiPerfil` |
+| GDC-04 | Validar dirección y tarjeta de crédito | Sistema | `pagos`, `perfiles` | `MedioPagoService.registrarTarjeta` (`ProcesadorPago.verificarTarjeta`), `UsuarioService.registrarIntentoFallido` | — |
 
 ## Módulo 2 — Gestión de usuarios por administrador (GDU)
 

@@ -1,10 +1,12 @@
 package com.chibchaweb.seguridad.service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.chibchaweb.comun.excepcion.ErrorNegocio;
@@ -196,12 +198,34 @@ public class UsuarioService {
 
     // ------------------------------------------------------------------ decisión 6
 
-    /** Lo usa Pagos cuando la entidad financiera rechaza una tarjeta. */
-    @Transactional
-    public void registrarIntentoFallido(Long idUsuario) {
+    /**
+     * Intento fallido de tarjeta en el perfil del cliente (decisión 6): usa
+     * el mismo contador del inicio de sesión. Se guarda en su propia
+     * transacción, porque la del perfil se deshace al rechazarse la tarjeta.
+     * Si con este intento la cuenta queda bloqueada, lanza CUENTA_BLOQUEADA.
+     *
+     * @return los intentos que le quedan
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW, noRollbackFor = ErrorNegocio.class)
+    public int registrarIntentoFallido(Long idUsuario) {
         Usuario usuario = buscarVisible(idUsuario);
-        usuario.registrarIntentoFallido();
+        LocalDateTime ahora = LocalDateTime.now();
+        usuario.registrarIntentoFallido(ahora);
         usuarioRepository.save(usuario);
+        if (usuario.estaBloqueadoTemporalmente(ahora)) {
+            throw AutenticacionService.cuentaBloqueada(usuario, ahora);
+        }
+        return usuario.intentosRestantes();
+    }
+
+    /** Rechaza la operación si la cuenta está bloqueada por intentos fallidos. */
+    @Transactional(readOnly = true)
+    public void exigirSinBloqueo(Long idUsuario) {
+        Usuario usuario = buscarVisible(idUsuario);
+        LocalDateTime ahora = LocalDateTime.now();
+        if (usuario.estaBloqueadoTemporalmente(ahora)) {
+            throw AutenticacionService.cuentaBloqueada(usuario, ahora);
+        }
     }
 
     // ------------------------------------------------------------------ apoyo

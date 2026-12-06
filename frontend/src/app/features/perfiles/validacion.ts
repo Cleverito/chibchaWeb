@@ -86,3 +86,8 @@ export function reunir(reglas: Record<string, string | null>): Errores {
   }
   return errores;
 }
+
+export function cvv(valor: string | null | undefined): string | null {
+  if (vacio(valor)) return 'Obligatorio';
+  return /^\d{3,4}$/.test(valor!.trim()) ? null : '3 o 4 dígitos';
+}

@@ -849,3 +849,61 @@ button {
 .tarjeta .aviso {
   margin-top: 18px;
 }
+
+/* Rótulo de una tarjeta con un botón a la derecha ("Reemplazar tarjeta") */
+.cabecera-tarjeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.cabecera-tarjeta .rotulo {
+  margin: 0;
+}
+
+/* Tarjeta de crédito registrada: VISA •••• 4417 */
+.tarjeta-actual {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+}
+
+.franquicia {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 52px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.texto-tarjeta strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.texto-tarjeta small {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 14px;
+}
+
+/* Tarjeta con fondo gris claro ("Plan de hosting" en Mi perfil) */
+.tarjeta--suave {
+  background: var(--fondo-suave);
+}
+
+.grilla-2 > .acceso + .acceso {
+  margin-top: 0;
+}

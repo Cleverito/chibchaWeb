@@ -16,7 +16,8 @@ export type ResultadoPerfil =
   | { tipo: 'formato'; campos: Errores }
   | { tipo: 'guardado'; titulo: string; antes: string; titular: string; despues: string; filas: FilaResultado[] }
   | { tipo: 'sin-conexion'; titular: string }
-  | { tipo: 'tarjeta'; mensaje: string }
+  | { tipo: 'tarjeta'; mensaje: string; ultimosDigitos: string; intentosRestantes: number | null }
+  | { tipo: 'bloqueada' }
   | { tipo: 'documento'; documento: string }
   | { tipo: 'error'; titulo: string; mensaje: string };
 
@@ -27,7 +28,15 @@ export function resultadoDeError(error: unknown, titular: string): ResultadoPerf
     case 'FORMATO_INVALIDO':
       return { tipo: 'formato', campos: (respuesta.datos['campos'] as Errores) ?? {} };
     case 'TARJETA_RECHAZADA':
-      return { tipo: 'tarjeta', mensaje: respuesta.mensaje };
+      return {
+        tipo: 'tarjeta',
+        mensaje: respuesta.mensaje,
+        ultimosDigitos: String(respuesta.datos['ultimosDigitos'] ?? ''),
+        intentosRestantes: typeof respuesta.datos['intentosRestantes'] === 'number'
+          ? (respuesta.datos['intentosRestantes'] as number) : null,
+      };
+    case 'CUENTA_BLOQUEADA':
+      return { tipo: 'bloqueada' };
     case 'DOCUMENTO_EN_USO':
       return { tipo: 'documento', documento: String(respuesta.datos['documento'] ?? '') };
     case 'DOMINIO_EN_USO':
@@ -85,9 +94,33 @@ export function resultadoDeError(error: unknown, titular: string): ResultadoPerf
         </app-modal>
       }
       @case ('tarjeta') {
-        <app-modal tipo="alerta" titulo="No pudimos validar la tarjeta" (aceptar)="cerrar.emit()">
-          <p class="modal-mensaje">{{ $any(resultado()).mensaje }} Revisa el número, la fecha de vencimiento o usa otra tarjeta.</p>
-          <p class="modal-nota">El perfil no se guardó.</p>
+        @let t = $any(resultado());
+        @if (cliente()) {
+          <app-modal tipo="alerta" titulo="No pudimos validar tu tarjeta" (aceptar)="cerrar.emit()">
+            <p class="modal-mensaje">
+              La entidad financiera no aprobó los datos de la tarjeta terminada en <strong>{{ t.ultimosDigitos }}</strong>.
+              Revisa el número, la fecha de vencimiento y el código de seguridad.
+            </p>
+            <p class="modal-nota">
+              Tu perfil todavía no se ha guardado.
+              @if (t.intentosRestantes !== null) {
+                Te quedan <strong>{{ t.intentosRestantes }} {{ t.intentosRestantes === 1 ? 'intento' : 'intentos' }}</strong>.
+              }
+            </p>
+          </app-modal>
+        } @else {
+          <app-modal tipo="alerta" titulo="No pudimos validar la tarjeta" (aceptar)="cerrar.emit()">
+            <p class="modal-mensaje">{{ t.mensaje }} Revisa el número, la fecha de vencimiento o usa otra tarjeta.</p>
+            <p class="modal-nota">El perfil no se guardó.</p>
+          </app-modal>
+        }
+      }
+      @case ('bloqueada') {
+        <app-modal tipo="alerta" icono="candado" titulo="Cuenta suspendida temporalmente" (aceptar)="cerrar.emit()">
+          <p class="modal-mensaje">
+            Superaste el máximo de <strong>5 intentos fallidos</strong>. Podrás intentarlo de nuevo en 5 minutos.
+          </p>
+          <p class="modal-nota">Tu perfil todavía no se ha guardado.</p>
         </app-modal>
       }
       @case ('documento') {
@@ -108,6 +141,8 @@ export function resultadoDeError(error: unknown, titular: string): ResultadoPerf
 })
 export class ResultadoPerfilModal {
   readonly resultado = input.required<ResultadoPerfil>();
+  /** Textos para el cliente sobre su propio perfil ("tu tarjeta"). */
+  readonly cliente = input(false);
   readonly cerrar = output<void>();
 
   protected camposFormato(): [string, string][] {

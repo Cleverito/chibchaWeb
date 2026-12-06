@@ -5,14 +5,15 @@ import { Icono, NombreIcono } from '../icono/icono';
 /**
  * Ventana modal de los mockups: oscurece la pantalla y muestra al centro
  * el resultado de una operación.
- *  - cargando: círculo girando ("Validando tus datos", "Ingresando…").
+ *  - cargando: texto con un círculo girando abajo ("Ingresando a tu panel…").
+ *  - procesando: círculo girando grande arriba, sin botones ("Validando tus datos").
  *  - exito: ícono negro relleno con ✓ y botón "Aceptar".
  *  - alerta: ícono de contorno (!, candado o ✕) y botón "Aceptar".
  *  - confirmar: título a la izquierda, sin ícono, con "Cancelar" y la acción.
  * El mensaje y el detalle van entre las etiquetas (clases modal-mensaje,
  * modal-filas y modal-nota).
  */
-export type TipoModal = 'cargando' | 'exito' | 'alerta' | 'confirmar';
+export type TipoModal = 'cargando' | 'procesando' | 'exito' | 'alerta' | 'confirmar';
 
 @Component({
   selector: 'app-modal',

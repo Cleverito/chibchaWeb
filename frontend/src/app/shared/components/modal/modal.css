@@ -84,6 +84,15 @@ h2 {
   animation: girar 0.8s linear infinite;
 }
 
+.giro--grande {
+  width: 52px;
+  height: 52px;
+  margin-bottom: 20px;
+  border-width: 3px;
+  border-color: #e6e6e6;
+  border-top-color: var(--texto);
+}
+
 @keyframes girar {
   to {
     transform: rotate(360deg);

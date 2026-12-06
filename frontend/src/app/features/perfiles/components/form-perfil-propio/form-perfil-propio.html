@@ -1,0 +1,167 @@
+<form novalidate (submit)="enviar($event)">
+  <section class="tarjeta">
+    <span class="rotulo">Datos personales</span>
+    <div class="formulario">
+      <app-campo etiqueta="Nombres" para="nombres" [error]="error('Nombres')">
+        <input id="nombres" type="text" maxlength="100" placeholder="Ej. Camila" [value]="v('nombres')"
+               (input)="poner('nombres', $event)" />
+      </app-campo>
+      <app-campo etiqueta="Apellidos" para="apellidos" [error]="error('Apellidos')">
+        <input id="apellidos" type="text" maxlength="100" placeholder="Ej. Herrera Ríos" [value]="v('apellidos')"
+               (input)="poner('apellidos', $event)" />
+      </app-campo>
+      <app-campo etiqueta="Tipo de documento" para="tipoDocumento" [error]="error('Tipo de documento')">
+        @if (completando()) {
+          <select id="tipoDocumento" (change)="poner('tipoDocumento', $event)">
+            @for (t of tiposDocumento; track t.valor) {
+              <option [value]="t.valor" [selected]="t.valor === v('tipoDocumento')">{{ t.nombre }}</option>
+            }
+          </select>
+        } @else {
+          <app-bloqueado id="tipoDocumento" [valor]="nombreDocumento(v('tipoDocumento'))" />
+        }
+      </app-campo>
+      <app-campo etiqueta="Número de documento" para="numeroDocumento" [error]="error('Número de documento')">
+        @if (completando()) {
+          <input id="numeroDocumento" type="text" inputmode="numeric" maxlength="30" placeholder="Ej. 1020456789"
+                 [value]="v('numeroDocumento')" (input)="poner('numeroDocumento', $event)" />
+        } @else {
+          <app-bloqueado id="numeroDocumento" [valor]="v('numeroDocumento')" />
+        }
+      </app-campo>
+      <app-campo etiqueta="Correo de contacto" para="correoContacto" [error]="error('Correo de contacto')">
+        <input id="correoContacto" type="email" maxlength="150" placeholder="nombre@correo.com"
+               [value]="v('correoContacto')" (input)="poner('correoContacto', $event)" />
+      </app-campo>
+      <app-campo etiqueta="Teléfono" para="telefono" [error]="error('Teléfono')">
+        <input id="telefono" type="tel" maxlength="30" placeholder="+57 300 000 0000" [value]="v('telefono')"
+               (input)="poner('telefono', $event)" />
+      </app-campo>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <span class="rotulo">Dirección</span>
+    <div class="formulario">
+      <app-campo etiqueta="País" para="pais" [error]="error('País')">
+        <select id="pais" (change)="poner('pais', $event)">
+          @for (p of paises; track p) {
+            <option [value]="p" [selected]="p === v('pais')">{{ p }}</option>
+          }
+        </select>
+      </app-campo>
+      <app-campo etiqueta="Departamento / Estado" para="departamento" [error]="error('Departamento / Estado')">
+        <input id="departamento" type="text" maxlength="60" placeholder="Ej. Cundinamarca" [value]="v('departamento')"
+               (input)="poner('departamento', $event)" />
+      </app-campo>
+      <app-campo etiqueta="Ciudad" para="ciudad" [error]="error('Ciudad')">
+        <input id="ciudad" type="text" maxlength="60" placeholder="Ej. Bogotá" [value]="v('ciudad')"
+               (input)="poner('ciudad', $event)" />
+      </app-campo>
+      <app-campo etiqueta="Código postal" para="codigoPostal" [error]="error('Código postal')">
+        <input id="codigoPostal" type="text" maxlength="15" placeholder="Ej. 110231" [value]="v('codigoPostal')"
+               (input)="poner('codigoPostal', $event)" />
+      </app-campo>
+      <app-campo etiqueta="Dirección" para="direccion" [completo]="true" [error]="error('Dirección')">
+        <input id="direccion" type="text" maxlength="200" placeholder="Calle, número, complemento"
+               [value]="v('direccion')" (input)="poner('direccion', $event)" />
+      </app-campo>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <span class="rotulo">Sitio web</span>
+    <div class="formulario">
+      <app-campo etiqueta="Nombre de dominio del sitio" para="nombreDominio" [error]="error('Nombre de dominio')">
+        <input id="nombreDominio" type="text" maxlength="253" placeholder="Ej. misitio.com" [value]="v('nombreDominio')"
+               (input)="poner('nombreDominio', $event)" />
+      </app-campo>
+      <app-campo etiqueta="Plataforma" [error]="error('Plataforma')">
+        <app-opciones etiqueta="Plataforma" [opciones]="plataformas" [valor]="v('plataforma')"
+                      (valorChange)="poner('plataforma', $event)" />
+      </app-campo>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <div class="cabecera-tarjeta">
+      <span class="rotulo">Medio de pago — tarjeta de crédito</span>
+      @if (!completando()) {
+        @if (reemplazando()) {
+          <button type="button" class="btn btn--secundario btn--chico" (click)="cancelarReemplazo()">
+            Conservar tarjeta actual
+          </button>
+        } @else {
+          <button type="button" class="btn btn--secundario btn--chico" (click)="reemplazando.set(true)">
+            <app-icono nombre="lapiz" [tamano]="16" /> Reemplazar tarjeta
+          </button>
+        }
+      }
+    </div>
+
+    @if (!pideTarjeta()) {
+      @if (perfil().cliente?.tarjeta; as t) {
+        <div class="tarjeta-actual">
+          <span class="franquicia">{{ t.franquicia }}</span>
+          <span class="texto-tarjeta">
+            <strong>•••• •••• •••• {{ t.ultimosDigitos }}</strong>
+            <small>{{ t.titular }} · Vence {{ t.vencimiento }}</small>
+          </span>
+          @if (t.verificada) {
+            <span class="insignia insignia--tenue insignia--chica">Validada</span>
+          }
+        </div>
+      } @else {
+        <p class="texto-suave">No tienes una tarjeta registrada.</p>
+      }
+    } @else {
+      <div class="formulario">
+        <app-campo etiqueta="Titular de la tarjeta" para="titular" [completo]="true"
+                   [error]="error('Titular de la tarjeta')">
+          <input id="titular" type="text" maxlength="150" autocomplete="cc-name" placeholder="Como aparece en la tarjeta"
+                 [value]="v('titular')" (input)="poner('titular', $event)" />
+        </app-campo>
+        <app-campo etiqueta="Franquicia" [completo]="true">
+          <app-opciones etiqueta="Franquicia" [opciones]="franquicias" [valor]="v('franquicia')"
+                        (valorChange)="poner('franquicia', $event)" />
+        </app-campo>
+        <app-campo etiqueta="Número de tarjeta" para="numeroTarjeta" [completo]="true"
+                   [error]="error('Número de tarjeta') ?? error('Tarjeta de crédito')">
+          <input id="numeroTarjeta" type="text" inputmode="numeric" maxlength="23" autocomplete="cc-number"
+                 placeholder="0000 0000 0000 0000" [value]="v('numeroTarjeta')" (input)="poner('numeroTarjeta', $event)" />
+        </app-campo>
+        <app-campo etiqueta="Fecha de vencimiento" para="vencimiento" [error]="error('Fecha de vencimiento')">
+          <input id="vencimiento" type="text" inputmode="numeric" placeholder="MM/AA" maxlength="5" autocomplete="cc-exp"
+                 [value]="v('vencimiento')" (input)="ponerVencimiento($event)" />
+        </app-campo>
+        <app-campo etiqueta="Código de seguridad (CVV)" para="cvv" [error]="error('Código de seguridad')"
+                   ayuda="No se almacena; solo se usa para la validación.">
+          <input id="cvv" type="password" inputmode="numeric" maxlength="4" autocomplete="cc-csc" placeholder="000"
+                 [value]="v('cvv')" (input)="poner('cvv', $event)" />
+        </app-campo>
+      </div>
+    }
+  </section>
+
+  <p class="aviso aviso--centrado">
+    <app-icono nombre="info" [tamano]="20" />
+    <span>
+      Antes de guardar, ChibchaWeb validará tu <strong>dirección</strong> y tu <strong>tarjeta de crédito</strong>
+      con la entidad financiera.
+    </span>
+  </p>
+
+  <div class="acciones">
+    <button type="button" class="btn btn--secundario" (click)="cancelar()">Cancelar</button>
+    <button type="submit" class="btn" [disabled]="enviando()">{{ completando() ? 'Crear perfil' : 'Guardar cambios' }}</button>
+  </div>
+</form>
+
+@if (enviando()) {
+  <app-modal tipo="procesando" titulo="Validando tus datos">
+    <p class="modal-mensaje">Estamos verificando tu dirección y tu tarjeta de crédito con la entidad financiera.</p>
+    <p class="modal-nota">No cierres ni actualices esta ventana.</p>
+  </app-modal>
+} @else if (resultado(); as r) {
+  <app-resultado-perfil [resultado]="r" [cliente]="true" (cerrar)="cerrarResultado()" />
+}

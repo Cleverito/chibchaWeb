@@ -62,6 +62,8 @@ public class SeguridadConfig {
                 .requestMatchers("/actuator/health", "/error").permitAll()
                 // Módulo 0 — Control de acceso
                 .requestMatchers("/api/auth/**").permitAll()
+                // Módulo 1 — Gestión de clientes (el cliente sobre su propio perfil)
+                .requestMatchers("/api/mi-perfil/**").hasRole("CLIENTE")
                 // Módulo 2 — Gestión de usuarios
                 .requestMatchers("/api/usuarios/**").hasRole("ADMIN_SISTEMA")
                 // Módulo 4 — Gestión de perfiles de negocio

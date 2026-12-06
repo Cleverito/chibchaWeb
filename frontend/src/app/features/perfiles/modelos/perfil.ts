@@ -113,6 +113,8 @@ export interface TarjetaSolicitud {
   franquicia: Franquicia;
   /** MM/AA */
   fechaExpiracion: string;
+  /** Solo para la verificación; el backend no lo guarda. */
+  cvv?: string | null;
 }
 
 export interface PerfilEmpleadoSolicitud {

@@ -13,3 +13,14 @@ import { BarraSuperior } from '../barra-superior/barra-superior';
   `,
 })
 export class Marco {}
+
+/** Marco con la barra sin menú: lo usa "Completa tu perfil" del cliente. */
+@Component({
+  selector: 'app-marco-sin-menu',
+  imports: [BarraSuperior, RouterOutlet],
+  template: `
+    <app-barra-superior [sinMenu]="true" />
+    <main><router-outlet /></main>
+  `,
+})
+export class MarcoSinMenu {}

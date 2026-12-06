@@ -18,7 +18,7 @@ export type ModoFormulario = 'completar' | 'modificar';
 @Directive()
 export abstract class FormularioPerfil implements OnInit {
   protected readonly api = inject(PerfilApiService);
-  private readonly router = inject(Router);
+  protected readonly router = inject(Router);
 
   readonly perfil = input.required<PerfilDetalle>();
   readonly modo = input.required<ModoFormulario>();
@@ -29,8 +29,10 @@ export abstract class FormularioPerfil implements OnInit {
   protected readonly resultado = signal<ResultadoPerfil | null>(null);
   protected readonly tiposPlural = NOMBRE_TIPO_PLURAL;
   protected readonly completando = computed(() => this.modo() === 'completar');
+  /** Los errores de formato se muestran en una ventana (gestor) o solo en los campos (cliente). */
+  protected modalFormato = true;
   private original: Record<string, string> = {};
-  private guardado: PerfilDetalle | null = null;
+  protected guardado: PerfilDetalle | null = null;
 
   /** Valores iniciales de los campos a partir del perfil. */
   protected abstract valoresIniciales(perfil: PerfilDetalle): Record<string, string>;
@@ -105,7 +107,11 @@ export abstract class FormularioPerfil implements OnInit {
                     exito: (guardado: PerfilDetalle) => ResultadoPerfil): void {
     this.errores.set(errores);
     if (Object.keys(errores).length > 0) {
-      this.resultado.set({ tipo: 'formato', campos: errores });
+      if (this.modalFormato) {
+        this.resultado.set({ tipo: 'formato', campos: errores });
+      } else {
+        setTimeout(() => document.querySelector('.con-error')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+      }
       return;
     }
     if (this.enviando()) return;
@@ -119,7 +125,10 @@ export abstract class FormularioPerfil implements OnInit {
       error: (error) => {
         this.enviando.set(false);
         const resultado = resultadoDeError(error, this.perfil().titular);
-        if (resultado.tipo === 'formato') this.errores.set(resultado.campos);
+        if (resultado.tipo === 'formato') {
+          this.errores.set(resultado.campos);
+          if (!this.modalFormato) return;
+        }
         this.resultado.set(resultado);
       },
     });

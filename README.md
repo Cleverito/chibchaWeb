@@ -48,7 +48,7 @@ Reglas para mantener el diseño:
 - `domain` no importa nada de Spring, JPA ni librerías externas; la tecnología va en `infraestructura`.
 - Los paquetes van en minúscula, sin espacios ni tildes.
 
-Para saber en qué paquete y método queda cada caso de uso, ver [docs/casos-de-uso.md](docs/casos-de-uso.md).
+Para saber en qué paquete y método queda cada caso de uso, ver [docs/casos-de-uso.md](docs/casos-de-uso.md). Las pruebas manuales para el final están en [docs/plan-de-pruebas.md](docs/plan-de-pruebas.md).
 
 ## Requisitos
 
@@ -147,7 +147,7 @@ Se implementa por pasos; cada paso es un commit en `main`.
 | 0 | Base: DDL, configuración del backend, estilos y estructura del frontend | Hecho |
 | 1 | Seguridad: AUTH-01 a 03 y GDU | Hecho |
 | 2a | Gestión de perfiles de negocio (gestor): GDP-00 a 12, con tarjeta (GDC-04) y planes de hosting | Hecho |
-| 2b | Perfil del cliente: GDC-00 a 03 | Pendiente |
+| 2b | Perfil del cliente: GDC-00 a 03 (con GDC-04 y el bloqueo por tarjetas rechazadas) | Hecho |
 | 2c | Consultas y búsquedas del empleado: CONS | Pendiente |
 | 3 | Pagos: PAG y GDC-04 | Pendiente |
 | 4 | Dominios: DOM | Pendiente |
