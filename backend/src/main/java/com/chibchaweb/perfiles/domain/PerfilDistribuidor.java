@@ -125,6 +125,16 @@ public class PerfilDistribuidor extends Perfil {
         }
     }
 
+    /** PAG-03: costo acumulado de los dominios pendientes por facturar. */
+    public java.math.BigDecimal calcularMontoAPagar(java.math.BigDecimal costoUnitario) {
+        return costoUnitario.multiply(java.math.BigDecimal.valueOf(dominiosPendientesFacturar));
+    }
+
+    /** Efecto de un pago aprobado (PAG-04): los dominios cobrados quedan facturados. */
+    public void marcarDominiosFacturados(int cantidad) {
+        this.dominiosPendientesFacturar = Math.max(0, dominiosPendientesFacturar - cantidad);
+    }
+
     public int porcentajeComision() {
         return categoria.getPorcentajeComision();
     }

@@ -1,0 +1,134 @@
+<div class="contenido contenido--angosto">
+  @if (resultado(); as r) {
+    <section class="resultado-pago">
+      @if (r.estado === 'APROBADO') {
+        <span class="icono-resultado relleno"><app-icono nombre="cheque" [tamano]="34" [trazo]="2" /></span>
+        <h1>Pago exitoso</h1>
+        <p>La entidad financiera aprobó tu pago.</p>
+        <div class="tarjeta filas">
+          <div><span>Monto pagado</span><strong>${{ numero(r.monto) }} {{ r.moneda }}</strong></div>
+          <div><span>Código de autorización</span><strong>{{ r.codigoAutorizacion }}</strong></div>
+          <div><span>Fecha</span><strong>{{ fechaHora(r.fecha) }}</strong></div>
+          <div><span>Tarjeta</span><strong>{{ r.tarjeta }}</strong></div>
+          <div class="total"><span>Próximo vencimiento</span><strong class="normal">{{ fechaLarga(r.fechaProximoVencimiento) }}</strong></div>
+        </div>
+        <button type="button" class="btn btn--grande" (click)="irA('/cliente/inicio')">Volver al inicio</button>
+      } @else {
+        <span class="icono-resultado"><app-icono nombre="equis" [tamano]="34" [trazo]="1.6" /></span>
+        <h1>Pago fallido</h1>
+        <p>La entidad financiera rechazó la transacción.</p>
+        <div class="tarjeta filas">
+          <div><span>Monto</span><strong>${{ numero(r.monto) }} {{ r.moneda }}</strong></div>
+          <div><span>Motivo del rechazo</span><strong>{{ r.motivoRechazo }}</strong></div>
+          <div><span>Tarjeta</span><strong>{{ r.tarjeta }}</strong></div>
+          <div><span>Estado del pago</span><span class="insignia insignia--chica-contorno">Fallido</span></div>
+        </div>
+        <p class="aviso">
+          <app-icono nombre="info" [tamano]="16" />
+          <span>
+            El pago quedó registrado como <strong>fallido</strong> y <strong>no se reintentará automáticamente</strong>.
+            Tu fecha de vencimiento no cambió. Puedes intentarlo de nuevo desde Pagos.
+          </span>
+        </p>
+        <button type="button" class="btn btn--grande" (click)="irA('/cliente/pagos')">Volver a Pagos</button>
+      }
+    </section>
+  } @else if (error(); as e) {
+    <header class="encabezado-pagina">
+      <div>
+        <h1 class="titulo-pagina">Pagos</h1>
+        <p class="subtitulo-pagina">Consulta el monto de tu plan de hosting y realiza el pago.</p>
+      </div>
+    </header>
+    <div class="vacio">{{ e.mensaje }}</div>
+  } @else if (monto(); as m) {
+    @if (modo() === 'resumen') {
+      <header class="encabezado-pagina">
+        <div>
+          <h1 class="titulo-pagina">Pagos</h1>
+          <p class="subtitulo-pagina">Consulta el monto de tu plan de hosting y realiza el pago.</p>
+        </div>
+      </header>
+
+      <section class="monto-destacado">
+        <span class="rotulo">Monto a pagar</span>
+        <p class="monto-grande">${{ numero(m.monto) }}<small>{{ m.moneda }}</small></p>
+        <p class="monto-pie">Fecha límite de pago: <strong>{{ fechaLarga(m.fechaLimite) }}</strong></p>
+      </section>
+
+      <section class="tarjeta">
+        <span class="rotulo">Detalle del cálculo</span>
+        <div class="filas">
+          <div><span>Plan de hosting</span><strong>{{ plan[m.plan!] }}</strong></div>
+          <div><span>Periodicidad</span><strong>{{ periodicidad[m.periodicidad!] }}</strong></div>
+          <div><span>Periodo que cubre el pago</span><strong>{{ periodo(m) }}</strong></div>
+          <div class="total"><span>Total a pagar</span><strong>${{ numero(m.monto) }} {{ m.moneda }}</strong></div>
+        </div>
+      </section>
+
+      @if (m.tarjeta; as t) {
+        <section class="tarjeta tarjeta--pago">
+          <span class="franquicia">{{ sigla[t.franquicia!] }}</span>
+          <span class="texto-tarjeta">
+            <strong>Tarjeta asociada •••• {{ t.ultimosDigitos }}</strong>
+            <small>El pago se cargará a esta tarjeta</small>
+          </span>
+        </section>
+      }
+
+      @if (!m.puedePagar) {
+        <p class="aviso aviso--centrado">
+          <app-icono nombre="info" [tamano]="20" />
+          <span>{{ m.motivoNoPago }}</span>
+        </p>
+      }
+      <button type="button" class="btn btn--grande" [disabled]="!m.puedePagar" (click)="pagarAhora()">Pagar ahora</button>
+    } @else {
+      <a class="volver" routerLink="/cliente/pagos"><app-icono nombre="atras" [tamano]="16" /> Pagos</a>
+      <header class="encabezado-pagina">
+        <div>
+          <h1 class="titulo-pagina">Confirmar pago</h1>
+          <p class="subtitulo-pagina">Revisa el resumen antes de confirmar. El cobro se realizará a tu tarjeta asociada.</p>
+        </div>
+      </header>
+
+      <section class="tarjeta">
+        <div class="filas">
+          <div><span>{{ m.concepto }}</span><strong>${{ numero(m.monto) }} {{ m.moneda }}</strong></div>
+          <div><span>Periodo</span><strong>{{ periodo(m) }}</strong></div>
+          <div class="total"><span>Total</span><strong>${{ numero(m.monto) }} {{ m.moneda }}</strong></div>
+        </div>
+      </section>
+
+      <span class="rotulo">Medio de pago</span>
+      @if (m.tarjeta; as t) {
+        <div class="tarjeta-actual tarjeta-actual--elegida">
+          <span class="franquicia">{{ sigla[t.franquicia!] }}</span>
+          <span class="texto-tarjeta">
+            <strong>•••• •••• •••• {{ t.ultimosDigitos }}</strong>
+            <small>{{ t.titular }} · Vence {{ t.vencimiento }}</small>
+          </span>
+          <span class="radio-elegido" aria-hidden="true"></span>
+        </div>
+      }
+      <button type="button" class="btn btn--grande" [disabled]="procesando()" (click)="confirmarPago()">
+        <app-icono nombre="candado" [tamano]="18" /> Confirmar pago de ${{ numero(m.monto) }}
+      </button>
+      <p class="nota-centrada">La transacción será validada por la entidad financiera.</p>
+    }
+  }
+</div>
+
+@if (procesando()) {
+  <app-modal tipo="procesando" titulo="Validando tu transacción">
+    <p class="modal-mensaje">
+      La entidad financiera está procesando el pago de <strong>${{ numero(monto()?.monto ?? 0) }} COP</strong>
+      con tu tarjeta terminada en {{ monto()?.tarjeta?.ultimosDigitos }}.
+    </p>
+    <p class="modal-nota">No cierres ni actualices esta ventana.</p>
+  </app-modal>
+} @else if (falloEnvio(); as mensaje) {
+  <app-modal tipo="alerta" titulo="No se pudo realizar el pago" (aceptar)="falloEnvio.set(null)">
+    <p class="modal-mensaje">{{ mensaje }}</p>
+  </app-modal>
+}

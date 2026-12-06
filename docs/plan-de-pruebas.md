@@ -16,7 +16,9 @@ Datos útiles:
 | Dato | Valor |
 |---|---|
 | Tarjeta que la entidad simulada **aprueba** | Cualquier número con los dígitos de su franquicia, por ejemplo `4716 3302 8812 5503` (Visa) |
-| Tarjeta que la entidad simulada **rechaza** | Cualquier número terminado en `0000`, por ejemplo `4716 3302 8812 0000` |
+| Tarjeta que la entidad simulada **rechaza al registrarla** | Cualquier número terminado en `0000`, por ejemplo `4716 3302 8812 0000` |
+| Tarjeta que se registra pero **rechaza el cobro** | Cualquier número terminado en `9999` ("Fondos insuficientes") |
+| Tarifa por dominio (distribuidores) | $35.000 desde el 1 de julio de 2026 |
 | Vencimiento válido | Un mes futuro, por ejemplo `11/29` |
 | Precios de los planes (mensual) | Plata $40.000 · Oro $80.000 · Platino $150.000 |
 
@@ -135,3 +137,27 @@ Preparación: tener perfiles completos de los tres tipos (pasos 2a y 2b) y entra
 | 2c.9 | "Ver detalles" de un cliente | Datos, servicio de hosting, sitio web y pago; insignia "Solo lectura"; sin botones de modificar | 39 |
 | 2c.10 | "Resultados de búsqueda" desde el detalle | Vuelve a la misma pestaña y criterio | 39 |
 | 2c.11 | Con la sesión del empleado, abrir `localhost:4200/gestor/perfiles` | Regresa a su inicio | — |
+
+## Paso 3 — Pagos (PAG)
+
+Preparación: un cliente con perfil completo, tarjeta y plan asignado por el gestor (el primer vencimiento es el día en que se asigna el plan), y un distribuidor con tarjeta al que el gestor le registró dominios tramitados (GDP-06).
+
+| N.º | Prueba | Resultado esperado | Fig. |
+|---|---|---|---|
+| 3.1 | Cliente sin plan asignado entra a Pagos | Mensaje de que el gestor asigna el plan | — |
+| 3.2 | Cliente con plan entra a Pagos | Monto, fecha límite, plan, periodicidad, periodo que cubre y tarjeta asociada | 17 |
+| 3.3 | "Pagar ahora" | Pantalla "Confirmar pago" con el resumen y la tarjeta | 18 |
+| 3.4 | "Confirmar pago" | Ventana "Validando tu transacción" | 19 |
+| 3.5 | Pago con tarjeta válida | "Pago exitoso" con código de autorización y el próximo vencimiento un periodo después | 20 |
+| 3.6 | Volver a Pagos después de pagar | "Tu plan está al día…" y el botón desactivado | 17 |
+| 3.7 | Panel del cliente después de pagar | "Próximo pago" con la fecha nueva | 10 |
+| 3.8 | Reemplazar la tarjeta por una terminada en 9999 (con el plan por vencer) y pagar | "Pago fallido · Fondos insuficientes"; el vencimiento no cambia | 21 |
+| 3.9 | Consola del backend durante un pago | Línea `ENTIDAD FINANCIERA SIMULADA: cobro de …` | — |
+| 3.10 | Panel del distribuidor | Monto pendiente, categoría con comisión, dominios tramitados | 26 |
+| 3.11 | Pagos del distribuidor | Dominios pendientes × $35.000 y la tarjeta asociada | 27 |
+| 3.12 | "Realizar pago" | "¿Confirmas el pago?" con monto, tarjeta y dominios | 28 |
+| 3.13 | Confirmar | "Validando tu transacción" y luego "Pago exitoso" con los dominios facturados y saldo $0 | 29, 30 |
+| 3.14 | Pagos del distribuidor sin dominios pendientes | "No tienes dominios tramitados pendientes de facturar" y el botón desactivado | 27 |
+| 3.15 | Distribuidor con tarjeta terminada en 9999 | "Transacción fallida"; los dominios siguen pendientes | 31 |
+| 3.16 | En psql: `SELECT tipo_pago, estado, monto, codigo_autorizacion, motivo_rechazo FROM pago;` | Un registro por intento, aprobados y fallidos | — |
+| 3.17 | El cliente abre `localhost:4200/distribuidor/pagos` | Regresa a su inicio | — |

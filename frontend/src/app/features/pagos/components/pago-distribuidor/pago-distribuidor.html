@@ -1,0 +1,106 @@
+<div class="contenido contenido--angosto">
+  <header class="encabezado-pagina">
+    <div>
+      <h1 class="titulo-pagina">Pagos</h1>
+      <p class="subtitulo-pagina">
+        El sistema calcula automáticamente el monto según los dominios que has tramitado a través de ChibchaWeb.
+      </p>
+    </div>
+  </header>
+
+  @if (error(); as e) {
+    <div class="vacio">{{ e.mensaje }}</div>
+  } @else if (monto(); as m) {
+    <section class="monto-destacado">
+      <span class="rotulo">Monto a pagar</span>
+      <p class="monto-grande">${{ numero(m.monto) }}<small>{{ m.moneda }}</small></p>
+      <p class="monto-pie">
+        Corresponde a <strong>{{ m.cantidadDominios }} {{ m.cantidadDominios === 1 ? 'dominio' : 'dominios' }}</strong>
+        tramitados pendientes de facturar
+      </p>
+    </section>
+
+    <section class="tarjeta">
+      <span class="rotulo">Detalle del cálculo</span>
+      <div class="filas">
+        <div><span>Dominios tramitados pendientes de facturar</span><strong>{{ m.cantidadDominios }}</strong></div>
+        <div>
+          <span>Costo unitario por dominio <span class="tenue">(tarifa vigente desde el {{ fechaCorta(m.tarifaVigenteDesde) }})</span></span>
+          <strong>${{ numero(m.costoUnitario!) }} {{ m.moneda }}</strong>
+        </div>
+        <div class="total">
+          <span>Total a pagar ({{ m.cantidadDominios }} × ${{ numero(m.costoUnitario!) }})</span>
+          <strong>${{ numero(m.monto) }} {{ m.moneda }}</strong>
+        </div>
+      </div>
+    </section>
+
+    @if (m.tarjeta; as t) {
+      <section class="tarjeta tarjeta--pago">
+        <span class="franquicia">{{ sigla[t.franquicia!] }}</span>
+        <span class="texto-tarjeta">
+          <strong>Tarjeta asociada •••• {{ t.ultimosDigitos }}</strong>
+          <small>{{ franquicia[t.franquicia!] }} · El pago se cargará a esta tarjeta</small>
+        </span>
+      </section>
+    }
+
+    @if (!m.puedePagar) {
+      <p class="aviso aviso--centrado">
+        <app-icono nombre="info" [tamano]="20" />
+        <span>{{ m.motivoNoPago }}</span>
+      </p>
+    }
+    <button type="button" class="btn btn--grande" [disabled]="!m.puedePagar || procesando()" (click)="confirmando.set(true)">
+      Realizar pago
+    </button>
+
+    @if (confirmando()) {
+      <app-modal tipo="pregunta" icono="tarjeta" titulo="¿Confirmas el pago?" textoAceptar="Confirmar pago"
+                 iconoAceptar="candado" (aceptar)="confirmarPago()" (cancelar)="confirmando.set(false)">
+        <p class="modal-mensaje">
+          Se cargarán <strong>${{ numero(m.monto) }} {{ m.moneda }}</strong> a tu tarjeta
+          {{ franquicia[m.tarjeta!.franquicia!] }} terminada en <strong>{{ m.tarjeta!.ultimosDigitos }}</strong>
+          por {{ m.cantidadDominios }} dominios tramitados.
+        </p>
+        <p class="modal-nota sin-margen">La transacción será validada por la entidad financiera.</p>
+      </app-modal>
+    } @else if (procesando()) {
+      <app-modal tipo="procesando" titulo="Validando tu transacción">
+        <p class="modal-mensaje">
+          La entidad financiera está procesando el pago de <strong>${{ numero(m.monto) }} {{ m.moneda }}</strong>
+          con tu tarjeta terminada en {{ m.tarjeta?.ultimosDigitos }}.
+        </p>
+        <p class="modal-nota">No cierres ni actualices esta ventana.</p>
+      </app-modal>
+    }
+  }
+</div>
+
+@if (resultado(); as r) {
+  @if (r.estado === 'APROBADO') {
+    <app-modal tipo="exito" titulo="Pago exitoso" (aceptar)="cerrarResultado()">
+      <p class="modal-mensaje">La entidad financiera aprobó el pago de <strong>${{ numero(r.monto) }} {{ r.moneda }}</strong>.</p>
+      <div class="modal-filas">
+        <div><span>Código de autorización</span><strong>{{ r.codigoAutorizacion }}</strong></div>
+        <div><span>Dominios marcados como facturados</span><strong>{{ r.cantidadDominios }}</strong></div>
+        <div><span>Saldo pendiente</span><strong>${{ numero(r.saldoPendiente ?? 0) }} {{ r.moneda }}</strong></div>
+      </div>
+    </app-modal>
+  } @else {
+    <app-modal tipo="alerta" icono="equis" titulo="Transacción fallida" (aceptar)="cerrarResultado()">
+      <p class="modal-mensaje">La entidad financiera rechazó el pago de <strong>${{ numero(r.monto) }} {{ r.moneda }}</strong>.</p>
+      <div class="modal-filas">
+        <div><span>Motivo del rechazo</span><strong>{{ r.motivoRechazo }}</strong></div>
+        <div><span>Estado del pago</span><span class="insignia insignia--chica-contorno">Fallido</span></div>
+      </div>
+      <p class="modal-nota">
+        El pago quedó registrado como fallido y no se reintentará automáticamente. Tus dominios siguen pendientes de facturar.
+      </p>
+    </app-modal>
+  }
+} @else if (falloEnvio(); as mensaje) {
+  <app-modal tipo="alerta" titulo="No se pudo realizar el pago" (aceptar)="falloEnvio.set(null)">
+    <p class="modal-mensaje">{{ mensaje }}</p>
+  </app-modal>
+}

@@ -39,6 +39,15 @@ export function fechaHora(valor: string | Date | null | undefined): string {
   return `${fechaCorta(f)}, ${h12}:${minutos} ${horas < 12 ? 'a. m.' : 'p. m.'}`;
 }
 
+/** "1 de noviembre de 2026, 10:42 a. m." */
+export function fechaHoraLarga(valor: string | Date | null | undefined): string {
+  const f = aFecha(valor);
+  if (!f) return '—';
+  const horas = f.getHours();
+  const h12 = horas % 12 === 0 ? 12 : horas % 12;
+  return `${fechaLarga(f)}, ${h12}:${String(f.getMinutes()).padStart(2, '0')} ${horas < 12 ? 'a. m.' : 'p. m.'}`;
+}
+
 /** "1.284" (separador de miles con punto). */
 export function numero(valor: number): string {
   return String(Math.trunc(valor)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');

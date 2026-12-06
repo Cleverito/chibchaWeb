@@ -13,6 +13,9 @@
       @case ('exito') {
         <span class="icono relleno"><app-icono nombre="cheque" [tamano]="24" [trazo]="2" /></span>
       }
+      @case ('pregunta') {
+        <span class="icono"><app-icono [nombre]="icono()" [tamano]="24" [trazo]="1.6" /></span>
+      }
       @case ('alerta') {
         <span class="icono"><app-icono [nombre]="icono()" [tamano]="27" [trazo]="1.5" /></span>
       }
@@ -21,10 +24,13 @@
     <h2>{{ titulo() }}</h2>
     <div class="cuerpo"><ng-content /></div>
 
-    @if (tipo() === 'confirmar') {
-      <div class="botones">
+    @if (tipo() === 'confirmar' || tipo() === 'pregunta') {
+      <div class="botones" [class.centrados]="tipo() === 'pregunta'">
         <button type="button" class="btn btn--secundario" (click)="cancelar.emit()">{{ textoCancelar() }}</button>
-        <button type="button" class="btn" (click)="aceptar.emit()">{{ textoAceptar() }}</button>
+        <button type="button" class="btn" (click)="aceptar.emit()">
+          @if (iconoAceptar(); as i) { <app-icono [nombre]="i" [tamano]="18" /> }
+          {{ textoAceptar() }}
+        </button>
       </div>
     } @else if (tipo() === 'cargando') {
       <p class="cargando"><span class="giro" aria-hidden="true"></span><ng-content select="[cargando]" /></p>

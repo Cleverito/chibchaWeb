@@ -23,6 +23,9 @@ import { EditarPerfilPropio } from './features/perfiles/components/editar-perfil
 import { PanelEmpleado } from './features/perfiles/components/panel-empleado/panel-empleado';
 import { Busquedas } from './features/perfiles/components/busquedas/busquedas';
 import { DetalleBusqueda } from './features/perfiles/components/detalle-busqueda/detalle-busqueda';
+import { PagoCliente } from './features/pagos/components/pago-cliente/pago-cliente';
+import { PagoDistribuidor } from './features/pagos/components/pago-distribuidor/pago-distribuidor';
+import { PanelDistribuidor } from './features/pagos/components/panel-distribuidor/panel-distribuidor';
 
 /**
  * Página de un rol: [ruta, título de la pestaña, componente, datos de la ruta].
@@ -55,6 +58,7 @@ function rutasDeRol(prefijo: string, roles: RolUsuario[], paginas: Pagina[]): Ro
  * Paso 2a: gestión de perfiles de negocio (gestor de perfiles).
  * Paso 2b: perfil propio del cliente.
  * Paso 2c: búsquedas del empleado.
+ * Paso 3: pagos del cliente y del distribuidor.
  */
 export const routes: Routes = [
   {
@@ -78,13 +82,14 @@ export const routes: Routes = [
     ['inicio', 'Inicio', PanelCliente],
     ['perfil', 'Mi perfil', MiPerfil],
     ['perfil/modificar', 'Modificar perfil', EditarPerfilPropio, { modo: 'modificar' }],
-    ['pagos', 'Pagos'],
+    ['pagos', 'Pagos', PagoCliente, { modo: 'resumen' }],
+    ['pagos/confirmar', 'Confirmar pago', PagoCliente, { modo: 'confirmar' }],
     ['dominios', 'Dominios'],
     ['soporte', 'Soporte'],
   ]),
   ...rutasDeRol('distribuidor', ['DISTRIBUIDOR'], [
-    ['inicio', 'Inicio'],
-    ['pagos', 'Pagos'],
+    ['inicio', 'Inicio', PanelDistribuidor],
+    ['pagos', 'Pagos', PagoDistribuidor],
   ]),
   ...rutasDeRol('empleado', ['EMPLEADO'], [
     ['inicio', 'Inicio', PanelEmpleado],

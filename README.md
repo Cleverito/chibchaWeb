@@ -118,7 +118,14 @@ Con esa cuenta se entra a **Gestión de usuarios** y se crean las demás cuentas
 
 ### Entidad financiera simulada
 
-La verificación de tarjetas (GDC-04) es simulada: se rechaza toda tarjeta cuyo número termine en **0000** y se aprueban las demás (si el número tiene la cantidad de dígitos de su franquicia y no está vencida). El resultado se ve en la consola del backend como `ENTIDAD FINANCIERA SIMULADA`.
+La entidad financiera es simulada; sus respuestas se ven en la consola del backend como `ENTIDAD FINANCIERA SIMULADA`.
+
+| Operación | Rechaza | Aprueba |
+|---|---|---|
+| Verificar una tarjeta (GDC-04) | Números terminados en **0000** | Los demás, si tienen los dígitos de su franquicia y no están vencidos |
+| Cobrar un pago (PAG-02 y PAG-04) | Números terminados en **9999** ("Fondos insuficientes") y tarjetas vencidas | Los demás |
+
+El cliente puede pagar el periodo siguiente desde 30 días antes de su fecha de vencimiento; cada pago aprobado mueve el vencimiento un periodo. El distribuidor paga los dominios pendientes por facturar a la tarifa vigente (`tarifa_dominio`, $35.000 desde el 1 de julio de 2026).
 
 Los planes de hosting y sus tarifas se cargan con `schema.sql`: Plata $40.000, Oro $80.000 y Platino $150.000 al mes; las demás periodicidades multiplican el valor mensual.
 
@@ -149,7 +156,7 @@ Se implementa por pasos; cada paso es un commit en `main`.
 | 2a | Gestión de perfiles de negocio (gestor): GDP-00 a 12, con tarjeta (GDC-04) y planes de hosting | Hecho |
 | 2b | Perfil del cliente: GDC-00 a 03 (con GDC-04 y el bloqueo por tarjetas rechazadas) | Hecho |
 | 2c | Consultas y búsquedas del empleado: CONS-00 a 04 | Hecho |
-| 3 | Pagos: PAG y GDC-04 | Pendiente |
+| 3 | Pagos: PAG-01 a 04 (cliente y distribuidor) | Hecho |
 | 4 | Dominios: DOM | Pendiente |
 | 5 | Comisiones: COM | Pendiente |
 | 6 | Soporte: TICK | Pendiente |

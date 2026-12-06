@@ -297,6 +297,27 @@ public class PerfilService {
     }
 
     /**
+     * El perfil de una cuenta como objeto de dominio, para los módulos que
+     * necesitan calcular o aplicar efectos sobre él (Pagos). Exige que esté activo.
+     */
+    @Transactional(readOnly = true)
+    public <T extends Perfil> T obtenerPerfilActivo(Long idUsuario, Class<T> tipo) {
+        T perfil = buscar(obtenerIdPerfil(idUsuario), tipo);
+        if (!perfil.estaActivo()) {
+            throw new ErrorNegocio("PERFIL_NO_ACTIVO", perfil.estaPendiente()
+                    ? "Tu perfil de negocio aún no está completo."
+                    : "Tu perfil está inhabilitado.");
+        }
+        return perfil;
+    }
+
+    /** Guarda los cambios que otro módulo hizo sobre el perfil (por ejemplo, un pago aprobado). */
+    @Transactional
+    public void actualizarPerfil(Perfil perfil) {
+        perfilRepository.save(perfil);
+    }
+
+    /**
      * Los casos de uso del cliente toman el idUsuario del token y con él
      * obtienen su perfil; el cliente nunca envía un idPerfil.
      */

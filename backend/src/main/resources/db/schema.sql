@@ -410,3 +410,6 @@ FROM plan_hosting p
 JOIN (VALUES ('PLATA', 40000), ('ORO', 80000), ('PLATINO', 150000)) AS m (nombre, mensual)
      ON m.nombre = p.nombre
 CROSS JOIN (VALUES ('MENSUAL', 1), ('TRIMESTRAL', 3), ('SEMESTRAL', 6), ('ANUAL', 12)) AS t (periodicidad, meses);
+
+-- Tarifa por dominio tramitado que pagan los distribuidores (PAG-03/04).
+INSERT INTO tarifa_dominio (costo_unitario, vigente_desde) VALUES (35000, DATE '2026-07-01');

@@ -61,6 +61,10 @@ h2 {
   margin-top: 22px;
 }
 
+.botones.centrados {
+  justify-content: center;
+}
+
 .aceptar {
   margin-top: 26px;
 }

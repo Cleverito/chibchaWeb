@@ -92,7 +92,28 @@ public class MedioPagoService {
                 .map(MedioPagoService::aRespuesta);
     }
 
-    private static MedioPagoResponse aRespuesta(MedioPago medio) {
+    /**
+     * La tarjeta activa del perfil con su número descifrado, para cobrar.
+     * El número plano nunca sale del backend.
+     */
+    @Transactional(readOnly = true)
+    public TarjetaCobro tarjetaParaCobro(Long idPerfil) {
+        TarjetaCredito tarjeta = medioPagoRepository.findByIdPerfilAndActivoTrue(idPerfil).stream()
+                .filter(TarjetaCredito.class::isInstance)
+                .map(TarjetaCredito.class::cast)
+                .findFirst()
+                .orElseThrow(() -> new ErrorNegocio("SIN_TARJETA",
+                        "No tienes una tarjeta de crédito asociada. Regístrala en tu perfil."));
+        DatosTarjeta datos = new DatosTarjeta(tarjeta.getTitular(), tarjeta.numeroPlano(selectorCifrador),
+                tarjeta.getFranquicia(), tarjeta.getFechaExpiracion(), null);
+        return new TarjetaCobro(tarjeta, datos);
+    }
+
+    /** Tarjeta con la que se cobra y los datos que se envían a la entidad financiera. */
+    public record TarjetaCobro(TarjetaCredito tarjeta, DatosTarjeta datos) {
+    }
+
+    static MedioPagoResponse aRespuesta(MedioPago medio) {
         if (medio instanceof TarjetaCredito tarjeta) {
             return new MedioPagoResponse(medio.getIdMedioPago(), medio.getTitular(), tarjeta.getFranquicia(),
                     tarjeta.getUltimosDigitos(), tarjeta.getFechaExpiracion().format(MM_AA),

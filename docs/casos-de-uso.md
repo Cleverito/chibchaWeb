@@ -65,12 +65,12 @@ Paquete base del backend: `com.chibchaweb`. Componentes del frontend: `frontend/
 
 | Código | Caso de uso | Actor | Paquete | Servicio.método | Componente Angular |
 |---|---|---|---|---|---|
-| PAG-01 | Consultar monto a cancelar (cliente) | Cliente | `pagos` | `PagoService.consultarMontoHosting` | `pagos/PagoComponent` |
-| PAG-02 | Realizar pago con tarjeta asociada (cliente) | Cliente | `pagos` | `PagoService.pagarHosting` | `pagos/PagoComponent` |
-| PAG-03 | Validar transacción (cliente) | Sistema, entidad financiera | `pagos` | `ProcesadorPago.autorizar` | — |
-| PAG-04 | Consultar monto a cancelar (distribuidor) | Distribuidor | `pagos` | `PagoService.consultarMontoDominios` | `pagos/PagoComponent` |
-| PAG-05 | Realizar pago con tarjeta (distribuidor) | Distribuidor | `pagos` | `PagoService.pagarDominios`* | `pagos/PagoComponent` |
-| PAG-06 | Validar transacción (distribuidor) | Sistema, entidad financiera | `pagos` | `ProcesadorPago.autorizar` | — |
+| PAG-01 | Consultar monto a cancelar (cliente) | Cliente | `pagos` | `PagoService.consultarMontoHosting` | `pagos/PagoCliente`, `perfiles/PanelCliente` |
+| PAG-02 | Realizar pago con tarjeta asociada (cliente) | Cliente | `pagos` | `PagoService.pagarHosting` (Template Method `Pago.registrarResultado`) | `pagos/PagoCliente` |
+| PAG-03 | Validar transacción (cliente) | Sistema, entidad financiera | `pagos` | `ProcesadorPago.autorizar` (`ProcesadorPagoSimulado`) | — |
+| PAG-04 | Consultar monto a cancelar (distribuidor) | Distribuidor | `pagos` | `PagoService.consultarMontoDominios` | `pagos/PagoDistribuidor`, `pagos/PanelDistribuidor` |
+| PAG-05 | Realizar pago con tarjeta asociada (distribuidor) | Distribuidor | `pagos` | `PagoService.pagarDominios` | `pagos/PagoDistribuidor` |
+| PAG-06 | Validar transacción (distribuidor) | Sistema, entidad financiera | `pagos` | `ProcesadorPago.autorizar` (`ProcesadorPagoSimulado`) | — |
 
 ## Módulo 6 — Gestión de dominios (DOM)
 

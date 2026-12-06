@@ -67,6 +67,25 @@ public class PerfilCliente extends Perfil {
         return plan != null;
     }
 
+    /** PAG-01: precio del plan según la periodicidad contratada. */
+    public java.math.BigDecimal calcularMontoAPagar() {
+        if (plan == null || periodicidad == null) {
+            throw new com.chibchaweb.comun.excepcion.ErrorNegocio("SIN_PLAN",
+                    "Aún no tienes un plan de hosting asignado. El gestor de perfiles lo asigna a tu cuenta.");
+        }
+        return plan.precio(periodicidad);
+    }
+
+    /** Fecha hasta la que queda cubierto el servicio al pagar el periodo actual. */
+    public LocalDateTime finDelPeriodo() {
+        return fechaProximoVencimiento.plusMonths(periodicidad.getMeses());
+    }
+
+    /** Efecto de un pago aprobado (PAG-02): el vencimiento avanza un periodo. */
+    public void registrarPago() {
+        this.fechaProximoVencimiento = finDelPeriodo();
+    }
+
     @Override
     protected void validarDatos(DatosPerfil datos, Map<String, String> campos) {
         datos.validarNombres(campos);

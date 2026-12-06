@@ -70,6 +70,9 @@ public class SeguridadConfig {
                 .requestMatchers("/api/busquedas/**").hasRole("EMPLEADO")
                 // Módulo 4 — Gestión de perfiles de negocio
                 .requestMatchers("/api/perfiles/**").hasRole("GESTOR_PERFILES")
+                // Módulo 5 — Pagos
+                .requestMatchers("/api/pagos/hosting/**").hasRole("CLIENTE")
+                .requestMatchers("/api/pagos/dominios/**").hasRole("DISTRIBUIDOR")
                 // Todo lo demás exige sesión
                 .anyRequest().authenticated());
         return http.build();
