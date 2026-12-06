@@ -7,7 +7,7 @@ Para cada prueba se anota el resultado: ✅ funciona, ❌ falla (con la captura 
 ## Antes de empezar
 
 1. `git pull` con el backend, `ng serve` y los editores cerrados.
-2. Recrear la base de datos (ver README) y cargar los datos de demostración.
+2. Recrear la base de datos (ver README) y cargar `datos-demo.sql`. Todas las cuentas de demostración tienen la contraseña `Chibcha2026`; el README tiene la tabla de cuentas.
 3. Arrancar el backend y el frontend.
 4. Tener a la vista la consola del backend: ahí salen la contraseña del administrador, los correos simulados (contraseñas temporales y códigos de recuperación) y las respuestas de la entidad financiera simulada.
 
@@ -197,13 +197,11 @@ Preparación: un cliente con perfil completo y una cuenta de empleado con perfil
 
 ## Paso 5 — Comisiones (COM)
 
-Preparación: el periodo que se cierra debe haber terminado, así que los pagos de prueba de este mes no sirven todavía. Después de hacer uno o más pagos de distribuidores (pruebas 3.10 a 3.13), pásalos al mes anterior en psql:
+Preparación: los datos de demostración traen pagos de dominios del mes pasado (4 distribuidores, total $332.500 de comisión) y comisiones de hace dos meses ya pagadas. Los pagos que se hagan durante las pruebas caen en el mes en curso, que todavía no se puede cerrar; para incluirlos, pásalos al mes anterior en psql:
 
 ```
-UPDATE pago SET fecha = fecha - INTERVAL '1 month' WHERE tipo_pago = 'DOMINIOS' AND estado = 'APROBADO';
+UPDATE pago SET fecha = fecha - INTERVAL '1 month' WHERE tipo_pago = 'DOMINIOS' AND estado = 'APROBADO' AND fecha >= date_trunc('month', CURRENT_DATE);
 ```
-
-(Los datos de demostración del final ya traen pagos de meses anteriores.)
 
 | N.º | Prueba | Resultado esperado | Fig. |
 |---|---|---|---|
@@ -222,7 +220,7 @@ UPDATE pago SET fecha = fecha - INTERVAL '1 month' WHERE tipo_pago = 'DOMINIOS' 
 
 ## Paso 6 — Soporte técnico (TICK)
 
-Preparación: un cliente con perfil completo (tiene al menos un sitio web) y tres cuentas de soporte técnico con perfil completo, una por nivel (Nivel 1, 2 y 3).
+Preparación: con los datos de demostración, `camila.herrera@correo.com` como cliente y `sofia.castro` (Nivel 1), `julian.pardo` (Nivel 2) y `ricardo.salazar` (Nivel 3) como soporte.
 
 | N.º | Prueba | Resultado esperado | Fig. |
 |---|---|---|---|

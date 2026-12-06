@@ -79,6 +79,34 @@ El script `db/schema.sql` crea las 20 tablas del sistema. Para ver el diagrama r
 
 Cada vez que cambie `schema.sql` hay que volver a ejecutar estos comandos (se borran los datos).
 
+### Datos de demostración
+
+Para la sustentación, después de `schema.sql` se carga `datos-demo.sql` en la misma sesión de psql:
+
+```
+\i C:/ruta/al/repo/chibchaWeb/backend/src/main/resources/db/datos-demo.sql
+```
+
+Todas las cuentas de demostración tienen la contraseña **Chibcha2026**. El administrador no está en el script: lo crea el backend al arrancar (ver *Primer ingreso*). Las fechas son relativas al día en que se carga el script, así que los datos se ven coherentes en cualquier fecha.
+
+| Rol | Cuenta | Qué tiene |
+|---|---|---|
+| Gestor de perfiles | `laura.mendez@chibchaweb.co` | 3 perfiles por completar (Mateo Vargas, Valentina Ortiz, Conecta Digital) e historial de modificaciones |
+| Empleado | `andres.gomez@chibchaweb.co` | 3 solicitudes de dominio pendientes, 2 enviadas y 1 rechazada; 4 distribuidores con comisión pendiente del mes pasado |
+| Empleado | `paola.rincon@chibchaweb.co` | Emitió los cheques de hace dos meses (CHQ-…-0139 y 0140) |
+| Soporte Nivel 1 | `sofia.castro@chibchaweb.co`, `ana.torres@chibchaweb.co` | Tickets abiertos y uno en atención |
+| Soporte Nivel 2 | `julian.pardo@chibchaweb.co` | 2 tickets escalados a su nivel |
+| Soporte Nivel 3 | `ricardo.salazar@chibchaweb.co` | 1 ticket escalado al último nivel |
+| Cliente | `camila.herrera@correo.com` | Plan Oro trimestral que vence en 10 días (puede pagar), tickets y una solicitud de dominio |
+| Cliente | `maria.ruiz@correo.com` | Plan al día (el botón de pago aparece desactivado) |
+| Cliente | `laura.pineda@correo.com` | Tarjeta terminada en 9999: su pago falla con "Fondos insuficientes" |
+| Cliente | `daniel.ruiz@correo.com`, `jorge.diaz@correo.com` | Planes Platino y Oro, tickets escalados y dominios tramitados |
+| Cliente inhabilitado | `felipe.rojas@correo.com` | Cuenta suspendida: no puede iniciar sesión |
+| Distribuidor | `contacto@redesandinas.co` | Básico, 12 dominios pendientes de facturar ($420.000) |
+| Distribuidor | `pagos@distnorte.co` | Premium, 214 dominios |
+| Distribuidores | `admin@webpartners.co`, `gerencia@hostingpro.co` | Premium y Básico, sin dominios pendientes |
+| Por completar | `mateo.vargas@chibchaweb.co`, `valentina.ortiz@correo.com`, `contacto@conectadigital.co` | Perfiles que debe completar el gestor (o el cliente, en el caso de Valentina) |
+
 ## 2. Ejecutar el backend
 
 Las contraseñas no se guardan en el repositorio: se leen de variables de entorno.
