@@ -18,7 +18,10 @@ export interface ErrorRespuesta {
  * (apagado o sin red) devuelve un error genérico con estado 0.
  */
 export function leerError(error: unknown): ErrorRespuesta {
-  if (error instanceof HttpErrorResponse && error.error && typeof error.error === 'object') {
+  // Estado 0: la petición no obtuvo respuesta (backend apagado, sin red o
+  // bloqueada por CORS). En ese caso error.error es el evento del navegador.
+  const conRespuesta = error instanceof HttpErrorResponse && error.status !== 0;
+  if (conRespuesta && error.error && typeof error.error === 'object' && 'mensaje' in error.error) {
     const cuerpo = error.error as Partial<ErrorRespuesta>;
     return {
       estado: error.status,

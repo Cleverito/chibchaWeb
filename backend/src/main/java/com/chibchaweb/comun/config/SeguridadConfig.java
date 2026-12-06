@@ -8,7 +8,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -41,7 +40,9 @@ public class SeguridadConfig {
     public SecurityFilterChain filtroSeguridad(HttpSecurity http, GeneradorToken generadorToken,
                                                UsuarioRepository usuarioRepository) throws Exception {
         http
-            .cors(Customizer.withDefaults())
+            // La fuente de CORS se pasa explícita: si no, Spring Security usa la
+            // configuración CORS de Spring MVC (vacía) y rechaza el preflight.
+            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(AbstractHttpConfigurer::disable)
             .httpBasic(AbstractHttpConfigurer::disable)
             .formLogin(AbstractHttpConfigurer::disable)
@@ -68,8 +69,9 @@ public class SeguridadConfig {
         return http.build();
     }
 
+    /** Orígenes del frontend que pueden llamar a la API (chibchaweb.cors.origenes). */
     @Bean
-    public CorsConfigurationSource configuracionCors() {
+    public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration cors = new CorsConfiguration();
         cors.setAllowedOrigins(origenesPermitidos);
         cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
