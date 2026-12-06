@@ -66,6 +66,8 @@ public class SeguridadConfig {
                 .requestMatchers("/api/mi-perfil/**").hasRole("CLIENTE")
                 // Módulo 2 — Gestión de usuarios
                 .requestMatchers("/api/usuarios/**").hasRole("ADMIN_SISTEMA")
+                // Módulo 3 — Consultas y búsquedas
+                .requestMatchers("/api/busquedas/**").hasRole("EMPLEADO")
                 // Módulo 4 — Gestión de perfiles de negocio
                 .requestMatchers("/api/perfiles/**").hasRole("GESTOR_PERFILES")
                 // Todo lo demás exige sesión

@@ -37,11 +37,11 @@ Paquete base del backend: `com.chibchaweb`. Componentes del frontend: `frontend/
 
 | Código | Caso de uso | Actor | Paquete | Servicio.método | Componente Angular |
 |---|---|---|---|---|---|
-| CONS-00 | Desplegar interfaz de búsqueda | Empleado | — | — | `perfiles/BusquedaPerfilComponent` |
-| CONS-01 | Buscar cliente | Empleado | `perfiles` | `PerfilService.buscarPerfiles(CLIENTE, nombre)` | `perfiles/BusquedaPerfilComponent` |
-| CONS-02 | Buscar empleado | Empleado | `perfiles` | `PerfilService.buscarPerfiles(EMPLEADO, nombre)` | `perfiles/BusquedaPerfilComponent` |
-| CONS-03 | Buscar distribuidor | Empleado | `perfiles` | `PerfilService.buscarPerfiles(DISTRIBUIDOR, nombre)` | `perfiles/BusquedaPerfilComponent` |
-| CONS-04 | Consultar detalle de perfil | Empleado | `perfiles` | `PerfilService.consultarPerfil` | `perfiles/DetallePerfilComponent` |
+| CONS-00 | Desplegar interfaz de búsqueda | Empleado | — | — | `perfiles/PanelEmpleado`, `perfiles/Busquedas` |
+| CONS-01 | Buscar cliente | Empleado | `perfiles` | `PerfilService.buscarPerfiles(CLIENTE, nombre)` | `perfiles/Busquedas` |
+| CONS-02 | Buscar empleado | Empleado | `perfiles` | `PerfilService.buscarPerfiles(EMPLEADO, nombre)` | `perfiles/Busquedas` |
+| CONS-03 | Buscar distribuidor | Empleado | `perfiles` | `PerfilService.buscarPerfiles(DISTRIBUIDOR, nombre)` | `perfiles/Busquedas` |
+| CONS-04 | Consultar detalle de perfil | Empleado | `perfiles` | `PerfilService.consultarDetalleBusqueda` | `perfiles/DetalleBusqueda` |
 
 ## Módulo 4 — Gestión de perfiles de negocio (GDP)
 

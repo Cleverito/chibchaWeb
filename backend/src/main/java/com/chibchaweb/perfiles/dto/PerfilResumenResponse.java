@@ -16,6 +16,7 @@ import com.chibchaweb.perfiles.domain.TipoPerfil;
  */
 public record PerfilResumenResponse(Long idPerfil, TipoPerfil tipo, EstadoPerfil estado, String nombre,
                                     TipoDocumento tipoDocumento, String numeroDocumento, String correoUsuario,
+                                    String correoContacto,
                                     LocalDateTime fechaCreacion, String cargo, NivelSoporte nivelSoporte,
                                     CategoriaDistribuidor categoria, Integer totalDominios, NombrePlan plan,
                                     Periodicidad periodicidad) {

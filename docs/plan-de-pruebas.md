@@ -117,3 +117,21 @@ Preparación: crear con el administrador un cliente nuevo y entrar con él (cont
 | 2b.12 | Modificar perfil: "Reemplazar tarjeta" con una tarjeta válida | La tarjeta nueva aparece en Mi perfil; la anterior queda inactiva | 16 |
 | 2b.13 | "Reemplazar tarjeta" y luego "Conservar tarjeta actual" | Se guarda sin pedir los datos de la tarjeta | 16 |
 | 2b.14 | El cliente intenta abrir `localhost:4200/gestor/perfiles` | Regresa a su inicio | — |
+
+## Paso 2c — Consultas y búsquedas (empleado, CONS)
+
+Preparación: tener perfiles completos de los tres tipos (pasos 2a y 2b) y entrar con una cuenta de rol Empleado.
+
+| N.º | Prueba | Resultado esperado | Fig. |
+|---|---|---|---|
+| 2c.1 | Panel del empleado | Tres cifras (se llenan en los pasos de Dominios y Comisiones) y accesos rápidos | 33 |
+| 2c.2 | Búsquedas sin elegir tipo | Tres opciones: Buscar cliente, empleado y distribuidor | 34 |
+| 2c.3 | Buscar con el campo vacío | "Ingresa un criterio de búsqueda." bajo el campo; no busca | 35 |
+| 2c.4 | Buscar clientes por parte del apellido | Tabla con nombre, documento, correo de contacto, plan y estado; "N clientes encontrados" | 35 |
+| 2c.5 | Buscar empleados por cargo ("soporte") | Tabla con cargo y nivel de soporte | 36 |
+| 2c.6 | Buscar distribuidores por NIT sin puntos | Encuentra el distribuidor; tabla con categoría y dominios | 37 |
+| 2c.7 | Buscar un nombre que no existe | "No se encontraron clientes" con el criterio entre comillas | 38 |
+| 2c.8 | Un perfil inactivo aparece con insignia gris "Inactivo"; uno sin completar no aparece | — | 35 |
+| 2c.9 | "Ver detalles" de un cliente | Datos, servicio de hosting, sitio web y pago; insignia "Solo lectura"; sin botones de modificar | 39 |
+| 2c.10 | "Resultados de búsqueda" desde el detalle | Vuelve a la misma pestaña y criterio | 39 |
+| 2c.11 | Con la sesión del empleado, abrir `localhost:4200/gestor/perfiles` | Regresa a su inicio | — |

@@ -170,7 +170,37 @@ public class PerfilService {
                 .toList();
     }
 
-    /** GDP-03, GDP-07, GDP-11 (y CONS-04 en el paso 2c). */
+    /**
+     * CONS-01, CONS-02 y CONS-03: un solo método con el tipo como parámetro.
+     * El criterio es obligatorio y los perfiles sin completar no aparecen,
+     * porque todavía no tienen datos que consultar.
+     */
+    @Transactional(readOnly = true)
+    public List<PerfilResumenResponse> buscarPerfiles(TipoPerfil tipo, String criterio) {
+        if (tipo == null) {
+            throw new ErrorNegocio("CRITERIO_VACIO", "Elige el tipo de perfil que quieres consultar.");
+        }
+        if (criterio == null || criterio.isBlank()) {
+            throw new ErrorNegocio("CRITERIO_VACIO", "Ingresa un criterio de búsqueda.");
+        }
+        return listarPerfiles(tipo, criterio).stream()
+                .filter(fila -> fila.estado() != EstadoPerfil.PENDIENTE_COMPLETAR)
+                .toList();
+    }
+
+    /** CONS-04: detalle de solo lectura; no incluye el historial de modificaciones. */
+    @Transactional(readOnly = true)
+    public PerfilDetalleResponse consultarDetalleBusqueda(Long idPerfil) {
+        Perfil perfil = buscar(idPerfil);
+        if (perfil.estaPendiente()) {
+            throw new RecursoNoEncontrado("El perfil aún no se ha completado.");
+        }
+        PerfilDetalleResponse d = aDetalle(perfil);
+        return new PerfilDetalleResponse(d.idPerfil(), d.tipo(), d.estado(), d.titular(), d.cuenta(), d.datos(),
+                d.empleado(), d.distribuidor(), d.cliente(), List.of());
+    }
+
+    /** GDP-03, GDP-07 y GDP-11. */
     @Transactional(readOnly = true)
     public PerfilDetalleResponse consultarPerfil(Long idPerfil) {
         return aDetalle(buscar(idPerfil));
@@ -594,7 +624,7 @@ public class PerfilService {
         }
         return new PerfilResumenResponse(p.getIdPerfil(), p.tipo(), p.getEstado(), titularOCuenta(p),
                 d == null ? null : d.getTipoDocumento(), d == null ? null : d.getNumeroDocumento(),
-                p.getUsuario().getCorreo(), p.getFechaCreacion(), cargo, nivel, categoria, dominios, plan,
+                p.getUsuario().getCorreo(), d == null ? null : d.getCorreoContacto(), p.getFechaCreacion(), cargo, nivel, categoria, dominios, plan,
                 periodicidad);
     }
 

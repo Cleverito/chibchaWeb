@@ -1,0 +1,101 @@
+<div class="contenido">
+  <header class="encabezado-pagina">
+    <div>
+      <h1 class="titulo-pagina">Búsquedas</h1>
+      <p class="subtitulo-pagina">
+        {{ opcion() ? 'Localiza perfiles registrados en ChibchaWeb.' : 'Elige el tipo de perfil que quieres consultar.' }}
+      </p>
+    </div>
+  </header>
+
+  @if (opcion(); as o) {
+    <div class="pestanas" role="tablist" aria-label="Tipo de perfil">
+      @for (op of opciones; track op.tipo) {
+        <button type="button" role="tab" [class.activa]="op.tipo === o.tipo" [attr.aria-selected]="op.tipo === o.tipo"
+                (click)="seleccionarTipo(op.tipo)">{{ op.pestana }}</button>
+      }
+    </div>
+
+    <form class="buscador buscador--simple" novalidate (submit)="buscar($event)">
+      <div class="campo" [class.con-error]="errorCriterio()">
+        <div class="con-lupa">
+          <app-icono nombre="lupa" [tamano]="18" />
+          <input type="search" [placeholder]="o.placeholder" [attr.aria-label]="o.placeholder" [value]="texto()"
+                 (input)="texto.set(leer($event)); errorCriterio.set(null)" />
+        </div>
+        @if (errorCriterio(); as e) {
+          <span class="error-campo">{{ e }}</span>
+        }
+      </div>
+      <button type="submit" class="btn">Buscar</button>
+    </form>
+
+    @if (error(); as mensaje) {
+      <div class="vacio">{{ mensaje }}</div>
+    } @else if (resultados(); as lista) {
+      @if (lista.length === 0) {
+        <div class="sin-resultados">
+          <span class="icono-circulo"><app-icono nombre="info" [tamano]="20" /></span>
+          <strong>No se encontraron {{ o.plural }}</strong>
+          <p>Ningún {{ o.singular }} coincide con «{{ buscado() }}». Revisa el criterio de búsqueda e inténtalo de nuevo.</p>
+        </div>
+      } @else {
+        <table class="tabla">
+          <thead>
+            <tr>
+              @switch (o.tipo) {
+                @case ('CLIENTE') { <th>Nombre</th><th>Documento</th><th>Correo de contacto</th><th>Plan</th> }
+                @case ('EMPLEADO') { <th>Nombre</th><th>Documento</th><th>Cargo</th><th>Nivel de soporte</th> }
+                @case ('DISTRIBUIDOR') { <th>Razón social</th><th>NIT</th><th>Categoría</th><th>Dominios tramitados</th> }
+              }
+              <th>Estado</th>
+              <th><span class="oculto-visual">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of lista; track p.idPerfil) {
+              <tr>
+                <td class="destacado">{{ p.nombre }}</td>
+                @switch (p.tipo) {
+                  @case ('CLIENTE') {
+                    <td>{{ documento(p.tipoDocumento, p.numeroDocumento) }}</td>
+                    <td>{{ p.correoContacto }}</td>
+                    <td>{{ p.plan ? plan[p.plan] : '—' }}</td>
+                  }
+                  @case ('EMPLEADO') {
+                    <td>{{ documento(p.tipoDocumento, p.numeroDocumento) }}</td>
+                    <td>{{ p.cargo }}</td>
+                    <td>{{ p.nivelSoporte ? nivel[p.nivelSoporte] : 'No aplica' }}</td>
+                  }
+                  @case ('DISTRIBUIDOR') {
+                    <td>{{ p.numeroDocumento }}</td>
+                    <td>{{ p.categoria ? categoria[p.categoria] : '—' }}</td>
+                    <td>{{ p.totalDominios }}</td>
+                  }
+                }
+                <td>
+                  <span class="insignia" [class.insignia--tenue]="p.estado !== 'ACTIVO'">{{ estado[p.estado] }}</span>
+                </td>
+                <td class="enlaces">
+                  <a [routerLink]="['/empleado/busquedas', p.idPerfil]"
+                     [queryParams]="{ tipo: o.tipo, criterio: buscado() }">Ver detalles</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="pie-tabla">{{ lista.length }} {{ lista.length === 1 ? o.singular + ' encontrado' : o.plural + ' encontrados' }}</p>
+      }
+    }
+  } @else {
+    <section class="grilla-3">
+      @for (op of opciones; track op.tipo) {
+        <button type="button" class="opcion-busqueda" (click)="seleccionarTipo(op.tipo)">
+          <span class="icono-caja"><app-icono [nombre]="op.icono" /></span>
+          <strong>{{ op.titulo }}</strong>
+          <span>{{ op.descripcion }}</span>
+        </button>
+      }
+    </section>
+  }
+</div>

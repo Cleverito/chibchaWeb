@@ -21,6 +21,7 @@ export interface PerfilResumen {
   tipoDocumento: TipoDocumento | null;
   numeroDocumento: string | null;
   correoUsuario: string;
+  correoContacto: string | null;
   fechaCreacion: string;
   cargo: string | null;
   nivelSoporte: NivelSoporte | null;

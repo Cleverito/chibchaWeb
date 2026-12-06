@@ -148,7 +148,7 @@ Se implementa por pasos; cada paso es un commit en `main`.
 | 1 | Seguridad: AUTH-01 a 03 y GDU | Hecho |
 | 2a | Gestión de perfiles de negocio (gestor): GDP-00 a 12, con tarjeta (GDC-04) y planes de hosting | Hecho |
 | 2b | Perfil del cliente: GDC-00 a 03 (con GDC-04 y el bloqueo por tarjetas rechazadas) | Hecho |
-| 2c | Consultas y búsquedas del empleado: CONS | Pendiente |
+| 2c | Consultas y búsquedas del empleado: CONS-00 a 04 | Hecho |
 | 3 | Pagos: PAG y GDC-04 | Pendiente |
 | 4 | Dominios: DOM | Pendiente |
 | 5 | Comisiones: COM | Pendiente |

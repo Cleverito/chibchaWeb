@@ -20,6 +20,9 @@ import { EditarPerfil } from './features/perfiles/components/editar-perfil/edita
 import { PanelCliente } from './features/perfiles/components/panel-cliente/panel-cliente';
 import { MiPerfil } from './features/perfiles/components/mi-perfil/mi-perfil';
 import { EditarPerfilPropio } from './features/perfiles/components/editar-perfil-propio/editar-perfil-propio';
+import { PanelEmpleado } from './features/perfiles/components/panel-empleado/panel-empleado';
+import { Busquedas } from './features/perfiles/components/busquedas/busquedas';
+import { DetalleBusqueda } from './features/perfiles/components/detalle-busqueda/detalle-busqueda';
 
 /**
  * Página de un rol: [ruta, título de la pestaña, componente, datos de la ruta].
@@ -51,6 +54,7 @@ function rutasDeRol(prefijo: string, roles: RolUsuario[], paginas: Pagina[]): Ro
  * Paso 1: inicio de sesión, recuperar contraseña y gestión de usuarios.
  * Paso 2a: gestión de perfiles de negocio (gestor de perfiles).
  * Paso 2b: perfil propio del cliente.
+ * Paso 2c: búsquedas del empleado.
  */
 export const routes: Routes = [
   {
@@ -83,8 +87,9 @@ export const routes: Routes = [
     ['pagos', 'Pagos'],
   ]),
   ...rutasDeRol('empleado', ['EMPLEADO'], [
-    ['inicio', 'Inicio'],
-    ['busquedas', 'Búsquedas'],
+    ['inicio', 'Inicio', PanelEmpleado],
+    ['busquedas', 'Búsquedas', Busquedas],
+    ['busquedas/:id', 'Detalle de perfil', DetalleBusqueda],
     ['dominios', 'Gestión de dominios'],
     ['comisiones', 'Comisiones'],
   ]),
