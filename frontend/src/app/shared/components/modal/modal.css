@@ -1,0 +1,86 @@
+.velo {
+  display: grid;
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  place-items: center;
+  padding: 24px;
+  background: var(--velo);
+}
+
+.ventana {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 400px;
+  padding: 28px 24px 24px;
+  border-radius: 14px;
+  background: var(--fondo);
+  box-shadow: var(--sombra-modal);
+  text-align: center;
+}
+
+.icono {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: var(--negro);
+  color: #ffffff;
+}
+
+.giro {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 16px;
+  border: 3px solid var(--borde);
+  border-top-color: var(--negro);
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.mensaje {
+  margin-top: 6px;
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+.detalle {
+  width: 100%;
+}
+
+.detalle:not(:empty) {
+  margin-top: 16px;
+}
+
+.nota {
+  margin-top: 14px;
+  color: var(--texto-tenue);
+  font-size: 12px;
+}
+
+.botones {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 20px;
+}
+
+.ventana > .btn--bloque {
+  margin-top: 20px;
+}

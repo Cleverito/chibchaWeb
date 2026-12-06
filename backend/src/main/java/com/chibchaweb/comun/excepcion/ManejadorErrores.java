@@ -1,0 +1,65 @@
+package com.chibchaweb.comun.excepcion;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+/**
+ * Convierte las excepciones de todos los módulos en una {@link ErrorRespuesta}
+ * con el código HTTP que corresponde. Así ningún controlador tiene que
+ * atrapar excepciones por su cuenta.
+ */
+@RestControllerAdvice
+public class ManejadorErrores {
+
+    private static final Logger log = LoggerFactory.getLogger(ManejadorErrores.class);
+
+    /** Regla de negocio incumplida: el mensaje es para el usuario. */
+    @ExceptionHandler(ErrorNegocio.class)
+    public ResponseEntity<ErrorRespuesta> negocio(ErrorNegocio e) {
+        return responder(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    @ExceptionHandler(RecursoNoEncontrado.class)
+    public ResponseEntity<ErrorRespuesta> noEncontrado(RecursoNoEncontrado e) {
+        return responder(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    /** Campos inválidos según las anotaciones de los DTO (@NotBlank, @Email, etc.). */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorRespuesta> validacion(MethodArgumentNotValidException e) {
+        Map<String, String> errores = new LinkedHashMap<>();
+        for (FieldError campo : e.getBindingResult().getFieldErrors()) {
+            errores.putIfAbsent(campo.getField(), campo.getDefaultMessage());
+        }
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ErrorRespuesta.conCampos(HttpStatus.BAD_REQUEST.value(),
+                        "Revisa los campos marcados.", errores));
+    }
+
+    @ExceptionHandler(ErrorPersistencia.class)
+    public ResponseEntity<ErrorRespuesta> persistencia(ErrorPersistencia e) {
+        log.error("Fallo de persistencia", e);
+        return responder(HttpStatus.SERVICE_UNAVAILABLE,
+                "No se pudo guardar la información. Intenta de nuevo en unos minutos.");
+    }
+
+    /** Cualquier otro error: no se muestran detalles internos al usuario. */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorRespuesta> inesperado(Exception e) {
+        log.error("Error inesperado", e);
+        return responder(HttpStatus.INTERNAL_SERVER_ERROR, "Ocurrió un error inesperado.");
+    }
+
+    private ResponseEntity<ErrorRespuesta> responder(HttpStatus estado, String mensaje) {
+        return ResponseEntity.status(estado).body(ErrorRespuesta.de(estado.value(), mensaje));
+    }
+}

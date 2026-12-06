@@ -1,0 +1,48 @@
+<div class="velo" role="presentation">
+  <section class="ventana" role="dialog" aria-modal="true" [attr.aria-label]="titulo()">
+    @switch (tipo()) {
+      @case ('cargando') {
+        <span class="giro" aria-hidden="true"></span>
+      }
+      @case ('exito') {
+        <span class="icono" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </span>
+      }
+      @case ('error') {
+        <span class="icono" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.5" stroke-linecap="round">
+            <line x1="12" y1="7" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </span>
+      }
+    }
+
+    <h2>{{ titulo() }}</h2>
+    @if (mensaje()) {
+      <p class="mensaje">{{ mensaje() }}</p>
+    }
+
+    <div class="detalle"><ng-content /></div>
+
+    @switch (tipo()) {
+      @case ('confirmar') {
+        <div class="botones">
+          <button type="button" class="btn btn--secundario" (click)="cancelar.emit()">{{ textoCancelar() }}</button>
+          <button type="button" class="btn" (click)="aceptar.emit()">{{ textoAceptar() }}</button>
+        </div>
+      }
+      @case ('cargando') {
+        <p class="nota">No cierres ni actualices esta ventana.</p>
+      }
+      @default {
+        <button type="button" class="btn btn--bloque" (click)="aceptar.emit()">{{ textoAceptar() }}</button>
+      }
+    }
+  </section>
+</div>
