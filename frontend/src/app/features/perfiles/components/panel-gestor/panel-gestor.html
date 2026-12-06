@@ -1,0 +1,80 @@
+<div class="contenido">
+  <header class="encabezado-pagina">
+    <div>
+      <h1 class="titulo-pagina">Hola, {{ nombre() }}</h1>
+      <p class="subtitulo-pagina">Resumen de los perfiles de negocio de ChibchaWeb.</p>
+    </div>
+  </header>
+
+  @if (error(); as mensaje) {
+    <div class="vacio">{{ mensaje }}</div>
+  } @else if (resumen(); as r) {
+    <section class="grilla-3">
+      <article class="tarjeta cifra">
+        <span class="rotulo">Perfiles por completar</span>
+        <p class="dato-grande">{{ numero(r.porCompletar) }}</p>
+        <p class="dato-pie">Cuentas nuevas creadas por el administrador</p>
+      </article>
+      <article class="tarjeta cifra">
+        <span class="rotulo">Perfiles activos</span>
+        <p class="dato-grande">{{ numero(r.activos) }}</p>
+        <p class="dato-pie">
+          {{ plural(r.empleadosActivos, 'empleado', 'empleados') }} ·
+          {{ plural(r.distribuidoresActivos, 'distribuidor', 'distribuidores') }} ·
+          {{ plural(r.clientesActivos, 'cliente', 'clientes') }}
+        </p>
+      </article>
+      <article class="tarjeta cifra">
+        <span class="rotulo">Modificaciones</span>
+        <p class="dato-grande">{{ numero(r.modificacionesMes) }}</p>
+        <p class="dato-pie">Registradas en el historial este mes</p>
+      </article>
+    </section>
+
+    <span class="rotulo">Perfiles pendientes por completar</span>
+    @if (r.pendientes.length > 0) {
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th style="width: 29.5%">Cuenta de usuario</th>
+            <th style="width: 17%">Tipo de perfil</th>
+            <th style="width: 14.5%">Creada</th>
+            <th>Estado</th>
+            <th><span class="oculto-visual">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of r.pendientes; track p.idPerfil) {
+            <tr>
+              <td class="destacado">{{ p.correoUsuario }}</td>
+              <td>{{ tipo[p.tipo] }}</td>
+              <td class="fecha">{{ fecha(p.fechaCreacion) }}</td>
+              <td><span class="insignia insignia--punteada">Por completar</span></td>
+              <td class="enlaces">
+                <a class="btn btn--chico" [routerLink]="['/gestor/perfiles', p.idPerfil, 'completar']">Completar perfil</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <div class="vacio">No hay perfiles pendientes por completar.</div>
+    }
+  }
+
+  <span class="rotulo">Accesos rápidos</span>
+  <section class="grilla-3">
+    <a class="acceso" routerLink="/gestor/perfiles" [queryParams]="{ tipo: 'EMPLEADO' }">
+      <span class="icono-caja"><app-icono nombre="servidor" /></span>
+      <span class="texto-acceso"><strong>Empleados</strong><span>Perfiles de negocio de empleados</span></span>
+    </a>
+    <a class="acceso" routerLink="/gestor/perfiles" [queryParams]="{ tipo: 'DISTRIBUIDOR' }">
+      <span class="icono-caja"><app-icono nombre="flechas" /></span>
+      <span class="texto-acceso"><strong>Distribuidores</strong><span>Perfiles y categoría de distribuidores</span></span>
+    </a>
+    <a class="acceso" routerLink="/gestor/perfiles" [queryParams]="{ tipo: 'CLIENTE' }">
+      <span class="icono-caja"><app-icono nombre="persona" /></span>
+      <span class="texto-acceso"><strong>Clientes</strong><span>Perfiles y plan de hosting de clientes</span></span>
+    </a>
+  </section>
+</div>

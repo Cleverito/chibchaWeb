@@ -1,0 +1,128 @@
+<form novalidate (submit)="enviar($event)">
+  @if (completando()) {
+    <app-cuenta-asociada [perfil]="perfil()" />
+  }
+
+  <section class="tarjeta">
+    <span class="rotulo">Datos comerciales</span>
+    <div class="formulario">
+      <app-campo etiqueta="Razón social" para="razonSocial" [error]="error('Razón social')"
+                 [anterior]="anterior('razonSocial')">
+        <input id="razonSocial" type="text" maxlength="150" [value]="v('razonSocial')"
+               (input)="poner('razonSocial', $event)" />
+      </app-campo>
+      <app-campo etiqueta="NIT" para="nit" [error]="error('NIT')">
+        @if (completando()) {
+          <input id="nit" type="text" maxlength="20" placeholder="900.123.456-7" [value]="v('numeroDocumento')"
+                 (input)="poner('numeroDocumento', $event)" />
+        } @else {
+          <app-bloqueado id="nit" [valor]="v('numeroDocumento')" />
+        }
+      </app-campo>
+      <app-campo etiqueta="Representante legal" para="representanteLegal" [error]="error('Representante legal')"
+                 [anterior]="anterior('representanteLegal')">
+        <input id="representanteLegal" type="text" maxlength="150" [value]="v('representanteLegal')"
+               (input)="poner('representanteLegal', $event)" />
+      </app-campo>
+      <app-campo etiqueta="Correo de contacto" para="correoContacto" [error]="error('Correo de contacto')"
+                 [anterior]="anterior('correoContacto')">
+        <input id="correoContacto" type="email" maxlength="150" [value]="v('correoContacto')"
+               (input)="poner('correoContacto', $event)" />
+      </app-campo>
+      <app-campo etiqueta="Teléfono" para="telefono" [error]="error('Teléfono')" [anterior]="anterior('telefono')">
+        <input id="telefono" type="tel" maxlength="30" placeholder="+57 601 000 0000" [value]="v('telefono')"
+               (input)="poner('telefono', $event)" />
+      </app-campo>
+      <app-campo etiqueta="Ciudad" para="ciudad" [error]="error('Ciudad')" [anterior]="anterior('ciudad')">
+        <input id="ciudad" type="text" maxlength="60" [value]="v('ciudad')" (input)="poner('ciudad', $event)" />
+      </app-campo>
+      <app-campo etiqueta="Dirección" para="direccion" [completo]="true" [error]="error('Dirección')"
+                 [anterior]="anterior('direccion')">
+        <input id="direccion" type="text" maxlength="200" [value]="v('direccion')" (input)="poner('direccion', $event)" />
+      </app-campo>
+    </div>
+  </section>
+
+  @if (completando()) {
+    <section class="tarjeta">
+      <span class="rotulo">Categoría</span>
+      <div class="formulario">
+        <app-campo etiqueta="Categoría" para="categoria"
+                   ayuda="Categoría inicial. Pasa a Premium al superar 100 dominios tramitados.">
+          <app-bloqueado id="categoria" valor="Básico" />
+        </app-campo>
+        <app-campo etiqueta="Comisión" para="comision">
+          <app-bloqueado id="comision" valor="10 %" />
+        </app-campo>
+      </div>
+    </section>
+
+    <section class="tarjeta">
+      <span class="rotulo">Tarjeta asociada para el pago de dominios</span>
+      <div class="formulario">
+        <app-campo etiqueta="Titular de la tarjeta" para="titular" [completo]="true"
+                   [error]="error('Titular de la tarjeta')">
+          <input id="titular" type="text" maxlength="150" autocomplete="cc-name" [value]="v('titular')"
+                 (input)="poner('titular', $event)" />
+        </app-campo>
+        <app-campo etiqueta="Franquicia" [completo]="true">
+          <app-opciones etiqueta="Franquicia" [opciones]="franquicias" [valor]="v('franquicia')"
+                        (valorChange)="poner('franquicia', $event)" />
+        </app-campo>
+        <app-campo etiqueta="Número de tarjeta" para="numeroTarjeta" [error]="error('Número de tarjeta')">
+          <input id="numeroTarjeta" type="text" inputmode="numeric" maxlength="23" autocomplete="cc-number"
+                 [value]="v('numeroTarjeta')" (input)="poner('numeroTarjeta', $event)" />
+        </app-campo>
+        <app-campo etiqueta="Fecha de vencimiento" para="vencimiento" [error]="error('Fecha de vencimiento')">
+          <input id="vencimiento" type="text" inputmode="numeric" placeholder="MM/AA" maxlength="5"
+                 autocomplete="cc-exp" [value]="v('vencimiento')" (input)="ponerVencimiento($event)" />
+        </app-campo>
+      </div>
+    </section>
+  } @else {
+    <section class="tarjeta">
+      <span class="rotulo">Categoría (calculada por el sistema)</span>
+      <div class="formulario">
+        <app-campo etiqueta="Dominios tramitados" para="totalDominios" [error]="error('Dominios tramitados')"
+                   [anterior]="anterior('totalDominios')">
+          <input id="totalDominios" type="text" inputmode="numeric" maxlength="7" [value]="v('totalDominios')"
+                 (input)="poner('totalDominios', $event)" />
+        </app-campo>
+        <dl class="dato dato--campo">
+          <dt>Categoría actual</dt>
+          <dd>{{ nombreCategoria[categoriaActual()] }} · comisión {{ comision[categoriaActual()] }} %</dd>
+        </dl>
+      </div>
+      @if (categoriaNueva() !== categoriaActual()) {
+        <p class="aviso">
+          <app-icono nombre="info" [tamano]="18" />
+          @if (categoriaNueva() === 'PREMIUM') {
+            <span>
+              El distribuidor superó el umbral de <strong>{{ umbral }} dominios</strong>. Al guardar, el sistema
+              actualizará su categoría a <strong>Premium</strong> de forma automática.
+            </span>
+          } @else {
+            <span>
+              El distribuidor ya no supera los <strong>{{ umbral }} dominios</strong>. Al guardar, el sistema
+              actualizará su categoría a <strong>Básico</strong> de forma automática.
+            </span>
+          }
+        </p>
+      }
+    </section>
+
+    <p class="aviso aviso--centrado">
+      <app-icono nombre="info" [tamano]="20" />
+      <span>Los cambios quedan registrados en el historial de modificaciones del perfil.</span>
+    </p>
+  }
+
+  <div class="acciones">
+    <button type="button" class="btn btn--secundario" (click)="cancelar()">Cancelar</button>
+    <button type="submit" class="btn" [disabled]="enviando()">{{ completando() ? 'Crear perfil' : 'Guardar cambios' }}</button>
+  </div>
+</form>
+
+@if (resultado(); as r) {
+  <app-resultado-perfil [resultado]="r" (cerrar)="cerrarResultado()" />
+}

@@ -1,0 +1,99 @@
+<div class="contenido">
+  <header class="encabezado-pagina">
+    <div>
+      <h1 class="titulo-pagina">Gestión de perfiles de negocio</h1>
+      <p class="subtitulo-pagina">
+        Completa, modifica, consulta o elimina los perfiles de negocio. Las cuentas de usuario las crea el
+        Administrador del sistema.
+      </p>
+    </div>
+  </header>
+
+  <div class="pestanas" role="tablist" aria-label="Tipo de perfil">
+    @for (t of tipos; track t) {
+      <button type="button" role="tab" [class.activa]="t === tipoSeleccionado()"
+              [attr.aria-selected]="t === tipoSeleccionado()" (click)="seleccionarTipo(t)">{{ plural[t] }}</button>
+    }
+  </div>
+
+  <form class="buscador buscador--simple" novalidate (submit)="buscar($event)">
+    <div class="con-lupa">
+      <app-icono nombre="lupa" [tamano]="18" />
+      <input type="search" [placeholder]="placeholder()" [attr.aria-label]="placeholder()"
+             [value]="texto()" (input)="texto.set(leer($event))" />
+    </div>
+    <button type="submit" class="btn">Buscar</button>
+  </form>
+
+  @if (error(); as mensaje) {
+    <div class="vacio">{{ mensaje }}</div>
+  } @else if (perfiles(); as lista) {
+    <table class="tabla">
+      <thead>
+        <tr>
+          @switch (tipoSeleccionado()) {
+            @case ('EMPLEADO') { <th>Nombre</th><th>Documento</th><th>Cargo</th><th>Nivel</th> }
+            @case ('DISTRIBUIDOR') { <th>Razón social</th><th>NIT</th><th>Categoría</th><th>Dominios</th> }
+            @case ('CLIENTE') { <th>Nombre</th><th>Documento</th><th>Plan</th><th>Periodicidad</th> }
+          }
+          <th>Estado</th>
+          <th><span class="oculto-visual">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of lista; track p.idPerfil) {
+          @let pendiente = p.estado === 'PENDIENTE_COMPLETAR';
+          <tr>
+            <td class="destacado">{{ p.nombre }}</td>
+            @if (pendiente) {
+              <td>—</td><td>—</td><td>—</td>
+            } @else {
+              @switch (p.tipo) {
+                @case ('EMPLEADO') {
+                  <td>{{ documento(p.tipoDocumento, p.numeroDocumento) }}</td>
+                  <td>{{ p.cargo }}</td>
+                  <td>{{ p.nivelSoporte ? nivel[p.nivelSoporte] : 'No aplica' }}</td>
+                }
+                @case ('DISTRIBUIDOR') {
+                  <td>{{ p.numeroDocumento }}</td>
+                  <td>{{ p.categoria ? categoria[p.categoria] : '—' }}</td>
+                  <td>{{ p.totalDominios }}</td>
+                }
+                @case ('CLIENTE') {
+                  <td>{{ documento(p.tipoDocumento, p.numeroDocumento) }}</td>
+                  <td>{{ p.plan ? plan[p.plan] : '—' }}</td>
+                  <td>{{ p.periodicidad ? periodicidad[p.periodicidad] : '—' }}</td>
+                }
+              }
+            }
+            <td>
+              <span class="insignia" [class.insignia--punteada]="pendiente"
+                    [class.insignia--contorno]="p.estado === 'INACTIVO'">{{ estado[p.estado] }}</span>
+            </td>
+            <td class="enlaces">
+              @if (pendiente) {
+                <a class="btn btn--chico" [routerLink]="['/gestor/perfiles', p.idPerfil, 'completar']">Completar perfil</a>
+              } @else {
+                <a [routerLink]="['/gestor/perfiles', p.idPerfil]">Consultar</a>
+                @if (p.estado === 'ACTIVO') {
+                  <a [routerLink]="['/gestor/perfiles', p.idPerfil, 'modificar']">Modificar</a>
+                  <a tabindex="0" (click)="porEliminar.set(p.idPerfil)" (keydown.enter)="porEliminar.set(p.idPerfil)">Eliminar</a>
+                }
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="sin-resultados">No hay perfiles que coincidan con la búsqueda.</td></tr>
+        }
+      </tbody>
+    </table>
+    <p class="pie-tabla">
+      {{ lista.length }} {{ lista.length === 1 ? 'perfil' : 'perfiles' }} de {{ nombreSingular() }}
+      · {{ pendientes() }} por completar
+    </p>
+  }
+</div>
+
+@if (porEliminar(); as id) {
+  <app-eliminar-perfil [idPerfil]="id" (terminado)="finEliminar($event)" />
+}

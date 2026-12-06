@@ -1,8 +1,11 @@
 package com.chibchaweb.perfiles.domain;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 
+import com.chibchaweb.comun.excepcion.ErrorNegocio;
 import com.chibchaweb.seguridad.domain.Usuario;
 
 import jakarta.persistence.Column;
@@ -26,8 +29,9 @@ import jakarta.persistence.Table;
  * Perfil de negocio de un usuario. Se crea vacío en GDU-01 (estado
  * PENDIENTE_COMPLETAR) y lo completa el cliente o el gestor de perfiles.
  *
- * <p>Paso 1: solo lo necesario para crear, consultar e inhabilitar el perfil.
- * Completar y modificar (Template Method con validarDatos) llegan en el paso 2.
+ * <p>Template Method: completar y modificar siguen siempre los mismos pasos
+ * (revisar el estado, validar, guardar los datos); cada tipo de perfil solo
+ * redefine validarDatos con lo que le es propio.
  */
 @Entity
 @Table(name = "perfil")
@@ -66,6 +70,55 @@ public abstract class Perfil {
     }
 
     public abstract TipoPerfil tipo();
+
+    /**
+     * Método plantilla de GDP-01, GDP-05, GDP-09 y GDC-01. Las subclases ya
+     * asignaron sus campos propios (cargo, razón social...) antes de llamarlo.
+     */
+    public final void completar(DatosPerfil datos) {
+        exigirPendiente();
+        validar(datos);
+        this.datosPerfil = datos;
+        this.estado = EstadoPerfil.ACTIVO;
+    }
+
+    /** Método plantilla de las modificaciones. El tipo y número de documento no se pueden cambiar. */
+    public final void modificar(DatosPerfil datos) {
+        exigirModificable();
+        DatosPerfil conMismoDocumento = datos.conDocumento(datosPerfil.getTipoDocumento(),
+                datosPerfil.getNumeroDocumento());
+        validar(conMismoDocumento);
+        this.datosPerfil = conMismoDocumento;
+    }
+
+    /** Las subclases lo llaman antes de asignar sus campos propios. */
+    protected final void exigirPendiente() {
+        if (!estaPendiente()) {
+            throw new ErrorNegocio("PERFIL_YA_COMPLETO", "El perfil ya fue completado; usa la opción Modificar.");
+        }
+    }
+
+    protected final void exigirModificable() {
+        if (estado == EstadoPerfil.INACTIVO) {
+            throw new ErrorNegocio("PERFIL_INACTIVO", "El perfil está inhabilitado y no se puede modificar.");
+        }
+        if (estaPendiente()) {
+            throw new ErrorNegocio("PERFIL_PENDIENTE", "El perfil aún no se ha completado; usa Completar perfil.");
+        }
+    }
+
+    private void validar(DatosPerfil datos) {
+        Map<String, String> campos = new LinkedHashMap<>();
+        datos.validarFormato(campos);
+        validarDatos(datos, campos);
+        if (!campos.isEmpty()) {
+            throw new ErrorNegocio("FORMATO_INVALIDO", "Revisa los campos marcados antes de enviar el formulario.",
+                    Map.of("campos", campos));
+        }
+    }
+
+    /** Paso variable de la plantilla: validaciones propias de cada tipo de perfil. */
+    protected abstract void validarDatos(DatosPerfil datos, Map<String, String> campos);
 
     /** Nombre del titular del perfil, o vacío si aún no se ha completado. */
     public String getTitular() {
@@ -110,11 +163,4 @@ public abstract class Perfil {
         return datosPerfil;
     }
 
-    protected void setDatosPerfil(DatosPerfil datosPerfil) {
-        this.datosPerfil = datosPerfil;
-    }
-
-    protected void setEstado(EstadoPerfil estado) {
-        this.estado = estado;
-    }
 }

@@ -64,6 +64,8 @@ public class SeguridadConfig {
                 .requestMatchers("/api/auth/**").permitAll()
                 // Módulo 2 — Gestión de usuarios
                 .requestMatchers("/api/usuarios/**").hasRole("ADMIN_SISTEMA")
+                // Módulo 4 — Gestión de perfiles de negocio
+                .requestMatchers("/api/perfiles/**").hasRole("GESTOR_PERFILES")
                 // Todo lo demás exige sesión
                 .anyRequest().authenticated());
         return http.build();

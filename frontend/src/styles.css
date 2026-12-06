@@ -801,3 +801,51 @@ button {
 .tarjetas-usuario {
   margin-bottom: 22px;
 }
+
+/* Botón pequeño dentro de una tabla ("Completar perfil") */
+.btn--chico {
+  height: 40px;
+  padding: 0 17px;
+  font-size: 15px;
+}
+
+.tabla td.enlaces .btn {
+  color: #ffffff;
+}
+
+.tabla td.enlaces .btn::before {
+  content: none;
+}
+
+/* Insignia gris ("Inactivo" en el resultado de eliminar un perfil) */
+.insignia--tenue {
+  border-color: #ececec;
+  background: #ececec;
+  color: var(--texto-suave);
+  font-weight: 500;
+}
+
+.insignia--chica {
+  height: 26px;
+  font-size: 13px;
+}
+
+/* Dato de solo lectura que ocupa el lugar de un campo en un formulario */
+.dato--campo {
+  margin: 0;
+}
+
+.dato--campo dt {
+  color: var(--texto-suave);
+  font-size: 14px;
+}
+
+.dato--campo dd {
+  margin: 6px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.tarjeta .aviso {
+  margin-top: 18px;
+}

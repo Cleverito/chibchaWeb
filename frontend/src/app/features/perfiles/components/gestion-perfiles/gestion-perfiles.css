@@ -1,0 +1,36 @@
+.pestanas {
+  display: flex;
+  gap: 9px;
+  margin-bottom: 27px;
+}
+
+.pestanas button {
+  height: 41px;
+  padding: 0 18px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 999px;
+  background: var(--fondo);
+  color: var(--texto);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.pestanas button.activa {
+  border-color: var(--negro);
+  background: var(--negro);
+  color: #ffffff;
+}
+
+.buscador--simple {
+  grid-template-columns: 1fr auto;
+}
+
+th:nth-child(1) { width: 19%; }
+th:nth-child(2) { width: 15%; }
+th:nth-child(3) { width: 17.5%; }
+th:nth-child(4) { width: 9.5%; }
+
+.sin-resultados {
+  color: var(--texto-suave);
+  text-align: center;
+}

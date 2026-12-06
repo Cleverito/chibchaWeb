@@ -102,7 +102,7 @@ CREATE TABLE perfil (
     -- DatosPerfil (value object); quedan vacíos mientras el perfil está pendiente
     nombres             VARCHAR(100),
     apellidos           VARCHAR(100),
-    tipo_documento      VARCHAR(30),
+    tipo_documento      VARCHAR(30),   -- CC, CE, PASAPORTE o NIT
     numero_documento    VARCHAR(30),
     telefono            VARCHAR(30),
     correo_contacto     VARCHAR(150),
@@ -132,7 +132,9 @@ CREATE TABLE perfil_cliente (
 CREATE TABLE perfil_distribuidor (
     id_perfil                       BIGINT PRIMARY KEY,
     razon_social                    VARCHAR(150),
+    representante_legal             VARCHAR(150),
     categoria                       VARCHAR(10) NOT NULL DEFAULT 'BASICO',
+    fecha_categoria                 DATE,
     total_dominios                  INTEGER     NOT NULL DEFAULT 0,
     dominios_pendientes_facturar    INTEGER     NOT NULL DEFAULT 0,
     CONSTRAINT fk_distribuidor_perfil FOREIGN KEY (id_perfil) REFERENCES perfil (id_perfil) ON DELETE CASCADE,
@@ -145,8 +147,9 @@ CREATE TABLE perfil_empleado (
     id_perfil           BIGINT PRIMARY KEY,
     cargo               VARCHAR(80),
     nivel_soporte       VARCHAR(10),
+    fecha_ingreso       DATE,
     CONSTRAINT fk_empleado_perfil FOREIGN KEY (id_perfil) REFERENCES perfil (id_perfil) ON DELETE CASCADE,
-    CONSTRAINT ck_empleado_nivel CHECK (nivel_soporte IN ('NIVEL1', 'NIVEL2'))
+    CONSTRAINT ck_empleado_nivel CHECK (nivel_soporte IN ('NIVEL1', 'NIVEL2', 'NIVEL3'))
 );
 
 
@@ -344,7 +347,7 @@ CREATE TABLE ticket (
     fecha_cierre            TIMESTAMP,
     CONSTRAINT fk_ticket_cliente FOREIGN KEY (id_perfil_cliente) REFERENCES perfil_cliente (id_perfil),
     CONSTRAINT ck_ticket_estado CHECK (estado IN ('PENDIENTE', 'EN_ATENCION', 'RESUELTO', 'ESCALADO')),
-    CONSTRAINT ck_ticket_nivel CHECK (nivel_actual IN ('NIVEL1', 'NIVEL2')),
+    CONSTRAINT ck_ticket_nivel CHECK (nivel_actual IN ('NIVEL1', 'NIVEL2', 'NIVEL3')),
     CONSTRAINT ck_ticket_cierre CHECK (estado <> 'RESUELTO' OR fecha_cierre IS NOT NULL)
 );
 
@@ -359,7 +362,7 @@ CREATE TABLE seguimiento_ticket (
     CONSTRAINT fk_seguimiento_ticket FOREIGN KEY (id_ticket) REFERENCES ticket (id_ticket) ON DELETE CASCADE,
     CONSTRAINT fk_seguimiento_empleado FOREIGN KEY (id_empleado) REFERENCES perfil_empleado (id_perfil),
     CONSTRAINT ck_seguimiento_tipo CHECK (tipo_accion IN ('ATENCION', 'ESCALAMIENTO', 'RESOLUCION')),
-    CONSTRAINT ck_seguimiento_nivel CHECK (nivel IN ('NIVEL1', 'NIVEL2'))
+    CONSTRAINT ck_seguimiento_nivel CHECK (nivel IN ('NIVEL1', 'NIVEL2', 'NIVEL3'))
 );
 
 
@@ -388,3 +391,22 @@ CREATE INDEX ix_ticket_cliente           ON ticket (id_perfil_cliente);
 CREATE INDEX ix_ticket_nivel_estado      ON ticket (nivel_actual, estado);
 CREATE INDEX ix_seguimiento_ticket       ON seguimiento_ticket (id_ticket);
 CREATE INDEX ix_seguimiento_empleado     ON seguimiento_ticket (id_empleado);
+
+
+-- =====================================================================
+-- Datos iniciales: planes de hosting y sus tarifas
+-- Precio mensual: Plata $40.000, Oro $80.000, Platino $150.000 (COP).
+-- Las demás periodicidades multiplican el precio mensual por sus meses.
+-- =====================================================================
+
+INSERT INTO plan_hosting (nombre, descripcion) VALUES
+    ('PLATA',   'Plan de entrada para sitios personales y pequeños negocios.'),
+    ('ORO',     'Plan intermedio para negocios en crecimiento.'),
+    ('PLATINO', 'Plan con más recursos para sitios de alto tráfico.');
+
+INSERT INTO tarifa_plan (id_plan, periodicidad, precio)
+SELECT p.id_plan, t.periodicidad, m.mensual * t.meses
+FROM plan_hosting p
+JOIN (VALUES ('PLATA', 40000), ('ORO', 80000), ('PLATINO', 150000)) AS m (nombre, mensual)
+     ON m.nombre = p.nombre
+CROSS JOIN (VALUES ('MENSUAL', 1), ('TRIMESTRAL', 3), ('SEMESTRAL', 6), ('ANUAL', 12)) AS t (periodicidad, meses);

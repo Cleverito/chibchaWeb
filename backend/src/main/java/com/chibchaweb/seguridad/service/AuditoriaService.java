@@ -1,5 +1,9 @@
 package com.chibchaweb.seguridad.service;
 
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,5 +33,16 @@ public class AuditoriaService {
     public RegistroAuditoria registrarAccion(Long idUsuario, String accion, String entidad, String detalle) {
         var usuario = usuarioRepository.getReferenceById(idUsuario);
         return registroAuditoriaRepository.save(RegistroAuditoria.crear(usuario, accion, entidad, detalle));
+    }
+
+    /** Las últimas modificaciones de una entidad ("Perfil#12"), de la más reciente a la más antigua. */
+    @Transactional(readOnly = true)
+    public List<RegistroAuditoria> historial(String entidad) {
+        return registroAuditoriaRepository.findTop10ByEntidadAfectadaOrderByFechaHoraDesc(entidad);
+    }
+
+    @Transactional(readOnly = true)
+    public long contarAcciones(Collection<String> acciones, LocalDateTime desde) {
+        return registroAuditoriaRepository.countByAccionInAndFechaHoraGreaterThanEqual(acciones, desde);
     }
 }

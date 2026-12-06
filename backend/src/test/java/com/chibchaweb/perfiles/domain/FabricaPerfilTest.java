@@ -45,6 +45,7 @@ class FabricaPerfilTest {
     @Test
     void elUltimoNivelDeSoporteNoSePuedeEscalar() {
         assertEquals(NivelSoporte.NIVEL2, NivelSoporte.NIVEL1.siguiente().orElseThrow());
-        assertTrue(NivelSoporte.NIVEL2.siguiente().isEmpty());
+        assertEquals(NivelSoporte.NIVEL3, NivelSoporte.NIVEL2.siguiente().orElseThrow());
+        assertTrue(NivelSoporte.NIVEL3.siguiente().isEmpty());
     }
 }

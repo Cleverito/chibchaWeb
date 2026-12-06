@@ -13,9 +13,16 @@ import { GestionUsuarios } from './features/seguridad/components/gestion-usuario
 import { CrearUsuario } from './features/seguridad/components/crear-usuario/crear-usuario';
 import { ConsultarUsuario } from './features/seguridad/components/consultar-usuario/consultar-usuario';
 import { ModificarUsuario } from './features/seguridad/components/modificar-usuario/modificar-usuario';
+import { PanelGestor } from './features/perfiles/components/panel-gestor/panel-gestor';
+import { GestionPerfiles } from './features/perfiles/components/gestion-perfiles/gestion-perfiles';
+import { ConsultarPerfil } from './features/perfiles/components/consultar-perfil/consultar-perfil';
+import { EditarPerfil } from './features/perfiles/components/editar-perfil/editar-perfil';
 
-/** Página de un rol: [ruta, título de la pestaña, componente]. Sin componente usa EnConstruccion. */
-type Pagina = [string, string, Type<unknown>?];
+/**
+ * Página de un rol: [ruta, título de la pestaña, componente, datos de la ruta].
+ * Sin componente usa EnConstruccion.
+ */
+type Pagina = [string, string, Type<unknown>?, Record<string, unknown>?];
 
 /** Rutas de un rol: todas pasan por el guard y solo admiten ese rol. */
 function rutasDeRol(prefijo: string, roles: RolUsuario[], paginas: Pagina[]): Routes {
@@ -26,7 +33,9 @@ function rutasDeRol(prefijo: string, roles: RolUsuario[], paginas: Pagina[]): Ro
       canActivate: [sesionGuard],
       data: { roles },
       children: [
-        ...paginas.map(([path, title, component]) => ({ path, title, component: component ?? EnConstruccion })),
+        ...paginas.map(([path, title, component, data]) => ({
+          path, title, component: component ?? EnConstruccion, data,
+        })),
         { path: '', pathMatch: 'full' as const, redirectTo: paginas[0][0] },
       ],
     },
@@ -37,6 +46,7 @@ function rutasDeRol(prefijo: string, roles: RolUsuario[], paginas: Pagina[]): Ro
  * Las pantallas que aún no se implementan usan EnConstruccion. Cada paso
  * del plan reemplaza el componente de sus rutas por la pantalla real.
  * Paso 1: inicio de sesión, recuperar contraseña y gestión de usuarios.
+ * Paso 2a: gestión de perfiles de negocio (gestor de perfiles).
  */
 export const routes: Routes = [
   {
@@ -66,8 +76,11 @@ export const routes: Routes = [
     ['comisiones', 'Comisiones'],
   ]),
   ...rutasDeRol('gestor', ['GESTOR_PERFILES'], [
-    ['inicio', 'Inicio'],
-    ['perfiles', 'Gestión de perfiles de negocio'],
+    ['inicio', 'Inicio', PanelGestor],
+    ['perfiles', 'Gestión de perfiles de negocio', GestionPerfiles],
+    ['perfiles/:id', 'Consultar perfil', ConsultarPerfil],
+    ['perfiles/:id/completar', 'Crear perfil', EditarPerfil, { modo: 'completar' }],
+    ['perfiles/:id/modificar', 'Modificar perfil', EditarPerfil, { modo: 'modificar' }],
   ]),
   ...rutasDeRol('soporte', ['SOPORTE_TECNICO'], [
     ['inicio', 'Inicio'],

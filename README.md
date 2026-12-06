@@ -116,6 +116,12 @@ Esa contraseña solo se muestra una vez; si se pierde, se puede usar **¿Olvidas
 
 Con esa cuenta se entra a **Gestión de usuarios** y se crean las demás cuentas.
 
+### Entidad financiera simulada
+
+La verificación de tarjetas (GDC-04) es simulada: se rechaza toda tarjeta cuyo número termine en **0000** y se aprueban las demás (si el número tiene la cantidad de dígitos de su franquicia y no está vencida). El resultado se ve en la consola del backend como `ENTIDAD FINANCIERA SIMULADA`.
+
+Los planes de hosting y sus tarifas se cargan con `schema.sql`: Plata $40.000, Oro $80.000 y Platino $150.000 al mes; las demás periodicidades multiplican el valor mensual.
+
 ### Correos simulados
 
 El MVP no envía correos reales. Los correos (contraseña temporal de una cuenta nueva, código de recuperación de contraseña) se escriben en la consola del backend dentro de un bloque `CORREO SIMULADO`.
@@ -140,7 +146,9 @@ Se implementa por pasos; cada paso es un commit en `main`.
 |---|---|---|
 | 0 | Base: DDL, configuración del backend, estilos y estructura del frontend | Hecho |
 | 1 | Seguridad: AUTH-01 a 03 y GDU | Hecho |
-| 2 | Perfiles y Hosting: GDC, GDP, CONS | Pendiente |
+| 2a | Gestión de perfiles de negocio (gestor): GDP-00 a 12, con tarjeta (GDC-04) y planes de hosting | Hecho |
+| 2b | Perfil del cliente: GDC-00 a 03 | Pendiente |
+| 2c | Consultas y búsquedas del empleado: CONS | Pendiente |
 | 3 | Pagos: PAG y GDC-04 | Pendiente |
 | 4 | Dominios: DOM | Pendiente |
 | 5 | Comisiones: COM | Pendiente |

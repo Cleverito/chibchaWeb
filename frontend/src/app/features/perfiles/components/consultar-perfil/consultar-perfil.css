@@ -1,0 +1,59 @@
+.insignias {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.segunda-fila {
+  margin-top: 22px;
+}
+
+.historial {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 50px;
+  border-bottom: 1px solid var(--borde);
+  font-size: 16px;
+}
+
+.historial:last-child {
+  border-bottom: none;
+}
+
+.historial strong {
+  flex: none;
+  font-weight: 600;
+}
+
+.tarjeta-pago {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.franquicia {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.tarjeta-pago strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.tarjeta-pago small {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 14px;
+}

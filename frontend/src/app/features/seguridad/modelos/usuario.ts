@@ -5,7 +5,7 @@ import { RolUsuario } from '../../../core/modelos/rol-usuario';
 export type EstadoUsuario = 'ACTIVO' | 'SUSPENDIDO' | 'ELIMINADO';
 export type TipoPerfil = 'CLIENTE' | 'DISTRIBUIDOR' | 'EMPLEADO';
 export type EstadoPerfil = 'ACTIVO' | 'INACTIVO' | 'PENDIENTE_COMPLETAR';
-export type NivelSoporte = 'NIVEL1' | 'NIVEL2';
+export type NivelSoporte = 'NIVEL1' | 'NIVEL2' | 'NIVEL3';
 
 export interface PerfilAsociado {
   idPerfil: number;
@@ -83,6 +83,7 @@ export const NOMBRE_ESTADO_USUARIO: Record<EstadoUsuario, string> = {
 export const NOMBRE_NIVEL: Record<NivelSoporte, string> = {
   NIVEL1: 'Nivel 1',
   NIVEL2: 'Nivel 2',
+  NIVEL3: 'Nivel 3',
 };
 
 /** Roles que se pueden asignar a una cuenta con perfil de empleado. */

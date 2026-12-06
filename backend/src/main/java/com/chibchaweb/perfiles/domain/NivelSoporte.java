@@ -1,9 +1,12 @@
 package com.chibchaweb.perfiles.domain;
 
-/** Nivel de atención de un empleado de soporte técnico. */
+import java.util.Optional;
+
+/** Nivel de atención de un empleado de soporte técnico (los mockups usan tres niveles). */
 public enum NivelSoporte {
     NIVEL1("Nivel 1"),
-    NIVEL2("Nivel 2");
+    NIVEL2("Nivel 2"),
+    NIVEL3("Nivel 3");
 
     private final String nombre;
 
@@ -16,9 +19,7 @@ public enum NivelSoporte {
     }
 
     /** Nivel al que se escala; vacío en el último nivel (decisión 23). */
-    public java.util.Optional<NivelSoporte> siguiente() {
-        return ordinal() + 1 < values().length
-                ? java.util.Optional.of(values()[ordinal() + 1])
-                : java.util.Optional.empty();
+    public Optional<NivelSoporte> siguiente() {
+        return ordinal() + 1 < values().length ? Optional.of(values()[ordinal() + 1]) : Optional.empty();
     }
 }

@@ -1,8 +1,12 @@
 package com.chibchaweb.perfiles.domain;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Map;
+import java.util.Objects;
 
 import com.chibchaweb.hosting.domain.Periodicidad;
+import com.chibchaweb.hosting.domain.PlanHosting;
 import com.chibchaweb.seguridad.domain.Usuario;
 
 import jakarta.persistence.Column;
@@ -10,15 +14,22 @@ import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrimaryKeyJoinColumn;
 import jakarta.persistence.Table;
 
-/** Perfil de un cliente. El plan de hosting se agrega en el paso 2. */
+/** Perfil de un cliente, con el plan de hosting que tiene contratado. */
 @Entity
 @Table(name = "perfil_cliente")
 @DiscriminatorValue("CLIENTE")
 @PrimaryKeyJoinColumn(name = "id_perfil")
 public class PerfilCliente extends Perfil {
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_plan")
+    private PlanHosting plan;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "periodicidad", length = 12)
@@ -38,6 +49,40 @@ public class PerfilCliente extends Perfil {
     @Override
     public TipoPerfil tipo() {
         return TipoPerfil.CLIENTE;
+    }
+
+    /**
+     * Asigna el plan y la periodicidad de pago. Al contratar por primera vez
+     * el primer pago vence ese mismo día; un cambio de plan conserva la fecha.
+     */
+    public void contratarPlan(PlanHosting plan, Periodicidad periodicidad) {
+        this.plan = Objects.requireNonNull(plan);
+        this.periodicidad = Objects.requireNonNull(periodicidad);
+        if (fechaProximoVencimiento == null) {
+            this.fechaProximoVencimiento = LocalDate.now().atStartOfDay();
+        }
+    }
+
+    public boolean tienePlan() {
+        return plan != null;
+    }
+
+    @Override
+    protected void validarDatos(DatosPerfil datos, Map<String, String> campos) {
+        datos.validarNombres(campos);
+        if (datos.getTipoDocumento() == TipoDocumento.NIT) {
+            campos.put("Tipo de documento", "No aplica para personas");
+        }
+        if (datos.getDireccion().getPais() == null) {
+            campos.put("País", "Obligatorio");
+        }
+        if (datos.getDireccion().getCiudad() == null) {
+            campos.put("Ciudad", "Obligatorio");
+        }
+    }
+
+    public PlanHosting getPlan() {
+        return plan;
     }
 
     public Periodicidad getPeriodicidad() {

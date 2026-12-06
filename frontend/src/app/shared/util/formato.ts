@@ -9,7 +9,11 @@ const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 's
 
 function aFecha(valor: string | Date | null | undefined): Date | null {
   if (!valor) return null;
-  const fecha = valor instanceof Date ? valor : new Date(valor);
+  // "2023-08-02" (fecha sin hora): se lee como fecha local, no como medianoche UTC.
+  const soloFecha = typeof valor === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(valor) : null;
+  const fecha = soloFecha
+    ? new Date(Number(soloFecha[1]), Number(soloFecha[2]) - 1, Number(soloFecha[3]))
+    : valor instanceof Date ? valor : new Date(valor);
   return Number.isNaN(fecha.getTime()) ? null : fecha;
 }
 
@@ -54,4 +58,11 @@ export function enmascararCorreo(correo: string): string {
 export function minutosSegundos(segundos: number): string {
   const s = Math.max(0, Math.ceil(segundos));
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/** "2026-11-03" para un input de tipo fecha. */
+export function fechaIso(fecha: Date = new Date()): string {
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+  const dia = String(fecha.getDate()).padStart(2, '0');
+  return `${fecha.getFullYear()}-${mes}-${dia}`;
 }

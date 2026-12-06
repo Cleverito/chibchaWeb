@@ -1,0 +1,148 @@
+<div class="contenido">
+  @if (perfil(); as p) {
+    <a class="volver" routerLink="/gestor/perfiles" [queryParams]="{ tipo: p.tipo }">
+      <app-icono nombre="atras" [tamano]="16" /> Gestión de perfiles de negocio · {{ plural[p.tipo] }}
+    </a>
+    <header class="encabezado-pagina">
+      <div>
+        <h1 class="titulo-pagina titulo-correo">{{ p.titular }}</h1>
+        <p class="subtitulo-pagina">Perfil de {{ tipo[p.tipo].toLowerCase() }} · cuenta {{ p.cuenta.correo }}</p>
+      </div>
+      <div class="insignias">
+        @if (p.distribuidor; as d) {
+          <span class="insignia">{{ categoria[d.categoria] }}</span>
+        }
+        <span class="insignia" [class.insignia--contorno]="p.estado !== 'ACTIVO'">{{ estado[p.estado] }}</span>
+      </div>
+    </header>
+
+    @if (p.estado === 'PENDIENTE_COMPLETAR') {
+      <div class="vacio">El perfil aún no se ha completado.</div>
+      <div class="acciones">
+        <a class="btn" [routerLink]="['/gestor/perfiles', p.idPerfil, 'completar']">Completar perfil</a>
+      </div>
+    } @else {
+      <section class="tarjeta">
+        <span class="rotulo">{{ p.tipo === 'DISTRIBUIDOR' ? 'Datos comerciales' : 'Datos personales' }}</span>
+        <dl class="lista-datos">
+          @if (p.distribuidor; as d) {
+            <div class="dato"><dt>NIT</dt><dd>{{ p.datos?.numeroDocumento }}</dd></div>
+            <div class="dato"><dt>Representante legal</dt><dd>{{ d.representanteLegal }}</dd></div>
+          } @else {
+            <div class="dato"><dt>Documento</dt><dd>{{ documento(p.datos?.tipoDocumento ?? null, p.datos?.numeroDocumento ?? null) }}</dd></div>
+            <div class="dato"><dt>Teléfono</dt><dd>{{ p.datos?.telefono }}</dd></div>
+          }
+          <div class="dato"><dt>Correo de contacto</dt><dd>{{ p.datos?.correoContacto }}</dd></div>
+          @if (p.distribuidor) {
+            <div class="dato"><dt>Teléfono</dt><dd>{{ p.datos?.telefono }}</dd></div>
+          }
+          <div class="dato"><dt>Dirección</dt><dd>{{ direccion(p.datos) }}</dd></div>
+        </dl>
+      </section>
+
+      <div class="grilla-2 segunda-fila">
+        @if (p.empleado; as e) {
+          <section class="tarjeta">
+            <span class="rotulo">Datos laborales</span>
+            <dl class="lista-datos">
+              <div class="dato"><dt>Cargo</dt><dd>{{ e.cargo }}</dd></div>
+              <div class="dato"><dt>Nivel de soporte</dt><dd>{{ e.nivelSoporte ? nivel[e.nivelSoporte] : 'No aplica' }}</dd></div>
+              <div class="dato"><dt>Fecha de ingreso</dt><dd>{{ fechaLarga(e.fechaIngreso) }}</dd></div>
+            </dl>
+          </section>
+          <section class="tarjeta">
+            <span class="rotulo">Historial de modificaciones</span>
+            @for (m of p.historial; track $index) {
+              <div class="historial">
+                <span>{{ fechaCorta(m.fecha) }} · {{ m.descripcion }}</span>
+                <strong>{{ m.autor }}</strong>
+              </div>
+            } @empty {
+              <p class="texto-suave">Aún no hay modificaciones registradas.</p>
+            }
+          </section>
+        }
+
+        @if (p.distribuidor; as d) {
+          <section class="tarjeta">
+            <span class="rotulo">Categoría vigente</span>
+            <dl class="lista-datos">
+              <div class="dato"><dt>Categoría</dt><dd>{{ categoria[d.categoria] }}</dd></div>
+              <div class="dato"><dt>Comisión</dt><dd>{{ d.porcentajeComision }} %</dd></div>
+              <div class="dato"><dt>Dominios tramitados</dt><dd>{{ d.totalDominios }}</dd></div>
+              <div class="dato"><dt>{{ categoria[d.categoria] }} desde</dt><dd>{{ fechaCorta(d.fechaCategoria) }}</dd></div>
+            </dl>
+          </section>
+          <section class="tarjeta">
+            <span class="rotulo">Tarjeta asociada</span>
+            @if (d.tarjeta; as t) {
+              <div class="tarjeta-pago">
+                <span class="franquicia">{{ t.franquicia }}</span>
+                <span>
+                  <strong>•••• {{ t.ultimosDigitos }}</strong>
+                  <small>Vence {{ t.vencimiento }}</small>
+                </span>
+              </div>
+            } @else {
+              <p class="texto-suave">Sin tarjeta registrada.</p>
+            }
+          </section>
+        }
+
+        @if (p.cliente; as c) {
+          <section class="tarjeta">
+            <span class="rotulo">Plan de hosting</span>
+            <dl class="lista-datos">
+              <div class="dato"><dt>Plan</dt><dd>{{ c.plan ? plan[c.plan] : 'Sin plan' }}</dd></div>
+              <div class="dato"><dt>Periodicidad</dt><dd>{{ c.periodicidad ? periodicidad[c.periodicidad] : '—' }}</dd></div>
+              <div class="dato"><dt>Próximo vencimiento</dt><dd>{{ fechaCorta(c.fechaProximoVencimiento) }}</dd></div>
+              <div class="dato">
+                <dt>Medio de pago</dt>
+                <dd>{{ c.tarjeta ? c.tarjeta.franquicia + ' •••• ' + c.tarjeta.ultimosDigitos : 'Sin registrar' }}</dd>
+              </div>
+            </dl>
+          </section>
+          <section class="tarjeta">
+            <span class="rotulo">Sitio web y dominios</span>
+            <dl class="lista-datos">
+              <div class="dato">
+                <dt>Sitio web</dt>
+                <dd>
+                  @for (s of c.sitios; track s.idSitio) {
+                    {{ s.nombreDominio }} · {{ plataforma[s.plataforma] }}<br />
+                  } @empty { — }
+                </dd>
+              </div>
+              <div class="dato">
+                <dt>Dominios</dt>
+                <dd>
+                  @for (s of c.sitios; track s.idSitio; let ultimo = $last) {
+                    {{ s.nombreDominio }}{{ ultimo ? '' : ',' }}
+                  } @empty { — }
+                </dd>
+              </div>
+            </dl>
+          </section>
+        }
+      </div>
+
+      @if (p.estado === 'ACTIVO') {
+        <div class="acciones">
+          <button type="button" class="btn btn--secundario" (click)="eliminando.set(true)">
+            <app-icono nombre="equis" [tamano]="18" /> Eliminar perfil
+          </button>
+          <a class="btn" [routerLink]="['/gestor/perfiles', p.idPerfil, 'modificar']">
+            <app-icono nombre="lapiz" [tamano]="18" /> Modificar perfil
+          </a>
+        </div>
+      }
+
+      @if (eliminando()) {
+        <app-eliminar-perfil [idPerfil]="p.idPerfil" (terminado)="finEliminar($event)" />
+      }
+    }
+  } @else if (error(); as mensaje) {
+    <a class="volver" routerLink="/gestor/perfiles"><app-icono nombre="atras" [tamano]="16" /> Gestión de perfiles de negocio</a>
+    <div class="vacio">{{ mensaje }}</div>
+  }
+</div>

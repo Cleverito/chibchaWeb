@@ -1,0 +1,109 @@
+<form novalidate (submit)="enviar($event)">
+  @if (completando()) {
+    <app-cuenta-asociada [perfil]="perfil()" />
+  }
+
+  <section class="tarjeta">
+    <span class="rotulo">Datos personales</span>
+    <div class="formulario">
+      <app-campo etiqueta="Nombres" para="nombres" [error]="error('Nombres')" [anterior]="anterior('nombres')">
+        <input id="nombres" type="text" maxlength="100" [value]="v('nombres')" (input)="poner('nombres', $event)" />
+      </app-campo>
+      <app-campo etiqueta="Apellidos" para="apellidos" [error]="error('Apellidos')" [anterior]="anterior('apellidos')">
+        <input id="apellidos" type="text" maxlength="100" [value]="v('apellidos')" (input)="poner('apellidos', $event)" />
+      </app-campo>
+      <app-campo etiqueta="Tipo de documento" para="tipoDocumento" [error]="error('Tipo de documento')">
+        @if (completando()) {
+          <select id="tipoDocumento" (change)="poner('tipoDocumento', $event)">
+            @for (t of tiposDocumento; track t.valor) {
+              <option [value]="t.valor" [selected]="t.valor === v('tipoDocumento')">{{ t.nombre }}</option>
+            }
+          </select>
+        } @else {
+          <app-bloqueado id="tipoDocumento" [valor]="nombreDocumento(v('tipoDocumento'))" />
+        }
+      </app-campo>
+      <app-campo etiqueta="Número de documento" para="numeroDocumento" [error]="error('Número de documento')">
+        @if (completando()) {
+          <input id="numeroDocumento" type="text" inputmode="numeric" maxlength="30"
+                 [value]="v('numeroDocumento')" (input)="poner('numeroDocumento', $event)" />
+        } @else {
+          <app-bloqueado id="numeroDocumento" [valor]="v('numeroDocumento')" />
+        }
+      </app-campo>
+      <app-campo etiqueta="Correo de contacto" para="correoContacto" [error]="error('Correo de contacto')"
+                 [anterior]="anterior('correoContacto')">
+        <input id="correoContacto" type="email" maxlength="150" [value]="v('correoContacto')"
+               (input)="poner('correoContacto', $event)" />
+      </app-campo>
+      <app-campo etiqueta="Teléfono" para="telefono" [error]="error('Teléfono')" [anterior]="anterior('telefono')">
+        <input id="telefono" type="tel" maxlength="30" placeholder="+57 300 000 0000" [value]="v('telefono')"
+               (input)="poner('telefono', $event)" />
+      </app-campo>
+      @if (completando()) {
+        <app-campo etiqueta="País" para="pais" [error]="error('País')">
+          <select id="pais" (change)="poner('pais', $event)">
+            @for (p of paises; track p) {
+              <option [value]="p" [selected]="p === v('pais')">{{ p }}</option>
+            }
+          </select>
+        </app-campo>
+        <app-campo etiqueta="Ciudad" para="ciudad" [error]="error('Ciudad')">
+          <input id="ciudad" type="text" maxlength="60" [value]="v('ciudad')" (input)="poner('ciudad', $event)" />
+        </app-campo>
+      }
+      <app-campo etiqueta="Dirección" para="direccion" [completo]="true" [error]="error('Dirección')"
+                 [anterior]="anterior('direccion')">
+        <input id="direccion" type="text" maxlength="200" [value]="v('direccion')" (input)="poner('direccion', $event)" />
+      </app-campo>
+    </div>
+  </section>
+
+  @if (completando()) {
+    <section class="tarjeta">
+      <span class="rotulo">Sitio web</span>
+      <div class="formulario">
+        <app-campo etiqueta="Nombre de dominio del sitio" para="nombreDominio" [error]="error('Nombre de dominio')">
+          <input id="nombreDominio" type="text" maxlength="253" placeholder="nombre.com" [value]="v('nombreDominio')"
+                 (input)="poner('nombreDominio', $event)" />
+        </app-campo>
+        <app-campo etiqueta="Plataforma" [error]="error('Plataforma')">
+          <app-opciones etiqueta="Plataforma" [opciones]="plataformas" [valor]="v('plataforma')"
+                        (valorChange)="poner('plataforma', $event)" />
+        </app-campo>
+      </div>
+    </section>
+  }
+
+  <section class="tarjeta">
+    <span class="rotulo">Plan de hosting</span>
+    <div class="formulario">
+      <app-campo etiqueta="Plan de hosting" [completo]="true" [error]="error('Plan de hosting')"
+                 [anterior]="anterior('plan', nombrePlan)">
+        <app-opciones etiqueta="Plan de hosting" [opciones]="planes" [valor]="v('plan')"
+                      (valorChange)="poner('plan', $event)" />
+      </app-campo>
+      <app-campo etiqueta="Periodicidad de pago" [completo]="true" [error]="error('Periodicidad de pago')"
+                 [anterior]="anterior('periodicidad', nombrePeriodicidad)">
+        <app-opciones etiqueta="Periodicidad de pago" [opciones]="periodicidades" [valor]="v('periodicidad')"
+                      (valorChange)="poner('periodicidad', $event)" />
+      </app-campo>
+    </div>
+  </section>
+
+  @if (!completando()) {
+    <p class="aviso aviso--centrado">
+      <app-icono nombre="info" [tamano]="20" />
+      <span>Los cambios quedan registrados en el historial de modificaciones del perfil.</span>
+    </p>
+  }
+
+  <div class="acciones">
+    <button type="button" class="btn btn--secundario" (click)="cancelar()">Cancelar</button>
+    <button type="submit" class="btn" [disabled]="enviando()">{{ completando() ? 'Crear perfil' : 'Guardar cambios' }}</button>
+  </div>
+</form>
+
+@if (resultado(); as r) {
+  <app-resultado-perfil [resultado]="r" (cerrar)="cerrarResultado()" />
+}

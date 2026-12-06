@@ -3,7 +3,12 @@ package com.chibchaweb.perfiles.domain;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
-/** Value object: dirección del titular del perfil. */
+/**
+ * Value object: dirección del titular del perfil. Cada formulario pide
+ * distintos campos (el de empleado solo la dirección; el de cliente también
+ * país y ciudad), así que esValida solo exige la línea de dirección y cada
+ * perfil revisa los demás.
+ */
 @Embeddable
 public class Direccion {
 
@@ -27,20 +32,23 @@ public class Direccion {
     }
 
     public Direccion(String pais, String departamento, String ciudad, String codigoPostal, String lineaDireccion) {
-        this.pais = pais;
-        this.departamento = departamento;
-        this.ciudad = ciudad;
-        this.codigoPostal = codigoPostal;
-        this.lineaDireccion = lineaDireccion;
+        this.pais = limpiar(pais);
+        this.departamento = limpiar(departamento);
+        this.ciudad = limpiar(ciudad);
+        this.codigoPostal = limpiar(codigoPostal);
+        this.lineaDireccion = limpiar(lineaDireccion);
     }
 
-    /** Revisa que todos los campos estén diligenciados (validación del formulario de GDC-01). */
     public boolean esValida() {
-        return lleno(pais) && lleno(departamento) && lleno(ciudad) && lleno(codigoPostal) && lleno(lineaDireccion);
+        return lleno(lineaDireccion);
     }
 
-    private static boolean lleno(String valor) {
+    static boolean lleno(String valor) {
         return valor != null && !valor.isBlank();
+    }
+
+    static String limpiar(String valor) {
+        return valor == null || valor.isBlank() ? null : valor.trim().replaceAll("\\s+", " ");
     }
 
     public String getPais() {

@@ -47,19 +47,19 @@ Paquete base del backend: `com.chibchaweb`. Componentes del frontend: `frontend/
 
 | Código | Caso de uso | Actor | Paquete | Servicio.método | Componente Angular |
 |---|---|---|---|---|---|
-| GDP-00 | Desplegar interfaz de gestión de perfiles | Gestor de perfiles | — | `PerfilService.listarPendientes` | `perfiles/GestionPerfilesComponent` |
-| GDP-01 | Completar perfil de empleado | Gestor de perfiles | `perfiles` | `PerfilService.completarPerfilEmpleado` | `perfiles/PerfilEmpleadoFormComponent` |
-| GDP-02 | Modificar perfil de empleado | Gestor de perfiles | `perfiles` | `PerfilService.modificarPerfilEmpleado` | `perfiles/PerfilEmpleadoFormComponent` |
-| GDP-03 | Consultar perfil de empleado | Gestor de perfiles | `perfiles` | `PerfilService.consultarPerfil` | `perfiles/DetallePerfilComponent` |
-| GDP-04 | Eliminar perfil de empleado | Gestor de perfiles | `perfiles` | `PerfilService.inhabilitarPerfil`* | `perfiles/DetallePerfilComponent` |
-| GDP-05 | Completar perfil de distribuidor | Gestor de perfiles | `perfiles` | `PerfilService.completarPerfilDistribuidor` | `perfiles/PerfilDistribuidorFormComponent` |
-| GDP-06 | Modificar perfil de distribuidor | Gestor de perfiles | `perfiles` | `PerfilService.modificarPerfilDistribuidor` | `perfiles/PerfilDistribuidorFormComponent` |
-| GDP-07 | Consultar perfil de distribuidor | Gestor de perfiles | `perfiles` | `PerfilService.consultarPerfil` | `perfiles/DetallePerfilComponent` |
-| GDP-08 | Eliminar perfil de distribuidor | Gestor de perfiles | `perfiles` | `PerfilService.inhabilitarPerfil`* | `perfiles/DetallePerfilComponent` |
-| GDP-09 | Completar perfil de cliente (por gestor) | Gestor de perfiles | `perfiles` | `PerfilService.completarPerfilCliente` | `perfiles/PerfilClienteFormComponent` |
-| GDP-10 | Modificar perfil de cliente (por gestor) | Gestor de perfiles | `perfiles` | `PerfilService.modificarPerfilCliente` | `perfiles/PerfilClienteFormComponent` |
-| GDP-11 | Consultar perfil de cliente (por gestor) | Gestor de perfiles | `perfiles` | `PerfilService.consultarPerfil` | `perfiles/DetallePerfilComponent` |
-| GDP-12 | Eliminar perfil de cliente | Gestor de perfiles | `perfiles` | `PerfilService.inhabilitarPerfil`* | `perfiles/DetallePerfilComponent` |
+| GDP-00 | Desplegar interfaz de gestión de perfiles | Gestor de perfiles | — | `PerfilService.resumenGestor`, `listarPerfiles` | `perfiles/PanelGestor`, `perfiles/GestionPerfiles` |
+| GDP-01 | Completar perfil de empleado | Gestor de perfiles | `perfiles` | `PerfilService.completarPerfilEmpleado` | `perfiles/FormEmpleado` |
+| GDP-02 | Modificar perfil de empleado | Gestor de perfiles | `perfiles` | `PerfilService.modificarPerfilEmpleado` | `perfiles/FormEmpleado` |
+| GDP-03 | Consultar perfil de empleado | Gestor de perfiles | `perfiles` | `PerfilService.consultarPerfil` | `perfiles/ConsultarPerfil` |
+| GDP-04 | Eliminar perfil de empleado | Gestor de perfiles | `perfiles` | `PerfilService.inhabilitarPerfil` | `perfiles/EliminarPerfil` |
+| GDP-05 | Completar perfil de distribuidor | Gestor de perfiles | `perfiles` | `PerfilService.completarPerfilDistribuidor` | `perfiles/FormDistribuidor` |
+| GDP-06 | Modificar perfil de distribuidor | Gestor de perfiles | `perfiles` | `PerfilService.modificarPerfilDistribuidor` | `perfiles/FormDistribuidor` |
+| GDP-07 | Consultar perfil de distribuidor | Gestor de perfiles | `perfiles` | `PerfilService.consultarPerfil` | `perfiles/ConsultarPerfil` |
+| GDP-08 | Eliminar perfil de distribuidor | Gestor de perfiles | `perfiles` | `PerfilService.inhabilitarPerfil` | `perfiles/EliminarPerfil` |
+| GDP-09 | Completar perfil de cliente (por gestor) | Gestor de perfiles | `perfiles` | `PerfilService.completarPerfilCliente` | `perfiles/FormCliente` |
+| GDP-10 | Modificar perfil de cliente (por gestor) | Gestor de perfiles | `perfiles` | `PerfilService.modificarPerfilCliente` | `perfiles/FormCliente` |
+| GDP-11 | Consultar perfil de cliente (por gestor) | Gestor de perfiles | `perfiles` | `PerfilService.consultarPerfil` | `perfiles/ConsultarPerfil` |
+| GDP-12 | Eliminar perfil de cliente | Gestor de perfiles | `perfiles` | `PerfilService.inhabilitarPerfil` | `perfiles/EliminarPerfil` |
 
 ## Módulo 5 — Pagos (PAG)
 
