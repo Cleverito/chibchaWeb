@@ -479,8 +479,24 @@ button {
   height: 63px;
   padding: 0 14px;
   border-bottom: 1px solid var(--borde);
-  font-size: 15.5px;
+  font-size: 15px;
   white-space: nowrap;
+}
+
+/* En pantallas más angostas que el mockup (1440 px), el texto de las
+   columnas se parte en dos líneas para que la tabla no se salga del
+   contenido; los correos, fechas, enlaces e insignias no se parten. */
+@media (max-width: 1400px) {
+  .tabla td {
+    white-space: normal;
+  }
+
+  .tabla td.enlaces,
+  .tabla td.destacado,
+  .tabla td.fecha,
+  .tabla .insignia {
+    white-space: nowrap;
+  }
 }
 
 .tabla tr:last-child td {
@@ -498,7 +514,7 @@ button {
 
 .enlaces {
   color: var(--texto);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }

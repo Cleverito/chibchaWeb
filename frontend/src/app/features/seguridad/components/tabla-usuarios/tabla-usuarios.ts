@@ -37,7 +37,7 @@ import { NOMBRE_ESTADO_PERFIL, NOMBRE_ESTADO_USUARIO, Usuario } from '../../mode
                 {{ estadoUsuario[usuario.estado] }}
               </span>
             </td>
-            <td>{{ fecha(usuario.fechaCreacion) }}</td>
+            <td class="fecha">{{ fecha(usuario.fechaCreacion) }}</td>
             <td class="enlaces">
               <a [routerLink]="['/admin/usuarios', usuario.idUsuario]">Consultar</a>
               @if (usuario.idUsuario !== idPropio) {
@@ -56,9 +56,6 @@ import { NOMBRE_ESTADO_PERFIL, NOMBRE_ESTADO_USUARIO, Usuario } from '../../mode
   `,
   styles: `
     th:nth-child(1) { width: 27%; }
-    th:nth-child(2) { width: 14.5%; }
-    th:nth-child(3) { width: 12.5%; }
-    th:nth-child(4) { width: 12%; }
     .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     .sin-resultados { color: var(--texto-suave); text-align: center; }
   `,
