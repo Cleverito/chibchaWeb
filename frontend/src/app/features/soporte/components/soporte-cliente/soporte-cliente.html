@@ -1,0 +1,109 @@
+<div class="contenido" [class.contenido--angosto]="pestana() === 'registrar'">
+  <div class="pestanas" role="tablist" aria-label="Soporte">
+    <button type="button" role="tab" [class.activa]="pestana() === 'registrar'" [attr.aria-selected]="pestana() === 'registrar'"
+            (click)="seleccionar('registrar')">Registrar ticket</button>
+    <button type="button" role="tab" [class.activa]="pestana() === 'mis-tickets'" [attr.aria-selected]="pestana() === 'mis-tickets'"
+            (click)="seleccionar('mis-tickets')">Mis tickets</button>
+  </div>
+
+  @if (pestana() === 'registrar') {
+    <header class="encabezado-pagina">
+      <div>
+        <h1 class="titulo-pagina">Registrar ticket</h1>
+        <p class="subtitulo-pagina">Cuéntanos qué novedad o problema presenta tu sitio web.</p>
+      </div>
+    </header>
+
+    <form novalidate (submit)="enviarFormulario($event)">
+      <section class="tarjeta formulario-ticket">
+        <div class="campo" [class.con-error]="error('Sitio web afectado')">
+          <label for="sitio">Sitio web afectado</label>
+          <select id="sitio" (change)="cambiar('sitio', leer($event))">
+            @for (s of sitios(); track s.idSitio) {
+              <option [value]="s.idSitio" [selected]="s.idSitio === idSitio()">{{ s.nombreDominio }}</option>
+            } @empty {
+              <option value="">No tienes sitios web registrados</option>
+            }
+          </select>
+          @if (error('Sitio web afectado'); as e) { <span class="error-campo">{{ e }}</span> }
+        </div>
+        <div class="campo" [class.con-error]="error('Asunto')">
+          <label for="asunto">Asunto</label>
+          <input id="asunto" type="text" maxlength="150" placeholder="Ej. El sitio muestra error 500" [value]="asunto()"
+                 (input)="cambiar('asunto', leer($event))" />
+          @if (error('Asunto'); as e) { <span class="error-campo">{{ e }}</span> }
+        </div>
+        <div class="campo" [class.con-error]="error('Descripción')">
+          <label for="descripcion">Descripción</label>
+          <textarea id="descripcion" maxlength="2000" [value]="descripcion()" (input)="cambiar('descripcion', leer($event))"
+                    placeholder="Describe el problema con el mayor detalle posible: qué ocurre, desde cuándo y qué intentaste."></textarea>
+          @if (error('Descripción'); as e) { <span class="error-campo">{{ e }}</span> }
+        </div>
+      </section>
+
+      <p class="aviso">
+        <app-icono nombre="info" [tamano]="18" />
+        <span>Tu ticket será atendido inicialmente por el <strong>Nivel 1</strong> de soporte técnico. Podrás consultar su estado en <strong>Mis tickets</strong>.</span>
+      </p>
+
+      <div class="acciones">
+        <button type="button" class="btn btn--secundario" (click)="irA('/cliente/inicio')">Cancelar</button>
+        <button type="submit" class="btn" [disabled]="enviando()">Registrar ticket</button>
+      </div>
+    </form>
+  } @else {
+    <header class="encabezado-pagina">
+      <div>
+        <h1 class="titulo-pagina">Mis tickets</h1>
+        <p class="subtitulo-pagina">Estado e información de los tickets que has registrado.</p>
+      </div>
+    </header>
+
+    @if (errorLista(); as mensaje) {
+      <div class="vacio">{{ mensaje }}</div>
+    } @else if (tickets(); as lista) {
+      @if (lista.length === 0) {
+        <div class="vacio">Aún no has registrado tickets. Usa <strong>Registrar ticket</strong> si tu sitio presenta algún problema.</div>
+      } @else {
+        <table class="tabla tabla-seleccionable">
+          <thead>
+            <tr><th>Ticket</th><th>Asunto</th><th>Sitio web</th><th>Creado</th><th>Nivel</th><th>Estado</th></tr>
+          </thead>
+          <tbody>
+            @for (t of lista; track t.idTicket) {
+              <tr [class.elegida]="t.idTicket === elegido()?.idTicket" (click)="idElegido.set(t.idTicket)"
+                  tabindex="0" (keydown.enter)="idElegido.set(t.idTicket)">
+                <td class="destacado">#{{ t.numero }}</td>
+                <td>{{ t.asunto }}</td>
+                <td>{{ t.sitioWeb ?? '—' }}</td>
+                <td class="fecha">{{ fechaCorta(t.fechaCreacion) }}</td>
+                <td>{{ nivel[t.nivelActual] }}</td>
+                <td><app-estado-ticket [estado]="t.estado" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        @if (elegido(); as t) {
+          <section class="tarjeta seguimiento">
+            <div class="cabecera-tarjeta">
+              <span class="rotulo">Seguimiento del ticket #{{ t.numero }}</span>
+              <app-estado-ticket [estado]="t.estado" [mayusculas]="true" />
+            </div>
+            <app-historial-ticket [eventos]="t.historial" />
+          </section>
+        }
+      }
+    }
+  }
+</div>
+
+@if (registrado(); as t) {
+  <app-modal tipo="exito" titulo="Ticket registrado" textoAceptar="Ver mis tickets" (aceptar)="verMisTickets()">
+    <p class="modal-mensaje">Tu ticket <strong>#{{ t.numero }}</strong> quedó asignado al Nivel 1 de soporte técnico. Puedes consultar su estado en Mis tickets.</p>
+  </app-modal>
+} @else if (falloEnvio(); as mensaje) {
+  <app-modal tipo="alerta" titulo="No se pudo registrar el ticket" (aceptar)="falloEnvio.set(null)">
+    <p class="modal-mensaje">{{ mensaje }}</p>
+  </app-modal>
+}

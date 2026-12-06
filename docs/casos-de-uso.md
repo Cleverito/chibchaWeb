@@ -100,9 +100,9 @@ No tiene casos de uso en esta entrega.
 
 | Código | Caso de uso | Actor | Paquete | Servicio.método | Componente Angular |
 |---|---|---|---|---|---|
-| TICK-01 | Registrar ticket | Cliente | `soporte` | `TicketService.crearTicket` | `soporte/TicketFormComponent` |
-| TICK-02 | Consultar estado de tickets propios | Cliente | `soporte` | `TicketService.listarTicketsCliente` | `soporte/MisTicketsComponent` |
-| TICK-03 | Visualizar tickets | Soporte técnico | `soporte` | `TicketService.listarPorNivel` | `soporte/TicketsSoporteComponent` |
-| TICK-04 | Consultar ticket particular | Soporte técnico | `soporte` | `TicketService.consultarTicket` | `soporte/AtencionTicketComponent` |
-| TICK-05 | Atender ticket | Soporte técnico | `soporte` | `TicketService.atenderTicket`, `resolverTicket` | `soporte/AtencionTicketComponent` |
-| TICK-06 | Escalar ticket a siguiente nivel | Soporte técnico | `soporte` | `TicketService.escalarTicket` | `soporte/AtencionTicketComponent` |
+| TICK-01 | Registrar ticket | Cliente | `soporte` | `TicketService.registrarTicket` | `soporte/SoporteCliente` (pestaña Registrar ticket) |
+| TICK-02 | Consultar estado de tickets propios | Cliente | `soporte` | `TicketService.listarTicketsCliente` | `soporte/SoporteCliente` (pestaña Mis tickets), `perfiles/PanelCliente` |
+| TICK-03 | Visualizar tickets | Soporte técnico | `soporte` | `TicketService.listarTickets`, `resumen` | `soporte/TicketsSoporte`, `soporte/PanelSoporte` |
+| TICK-04 | Consultar ticket particular | Soporte técnico | `soporte` | `TicketService.consultarTicket` | `soporte/DetalleTicket` |
+| TICK-05 | Atender ticket | Soporte técnico | `soporte` | `TicketService.atenderTicket`, `resolverTicket` (`Ticket.atender`, `resolver`) | `soporte/AtenderTicket` |
+| TICK-06 | Escalar ticket a siguiente nivel | Soporte técnico | `soporte` | `TicketService.escalarTicket` (`Ticket.escalar`, `NivelSoporte.siguiente`) | `soporte/AtenderTicket` |

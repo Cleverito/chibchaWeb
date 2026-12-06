@@ -12,7 +12,7 @@ import com.chibchaweb.hosting.dto.SitioWebRequest;
 import com.chibchaweb.hosting.dto.SitioWebResponse;
 import com.chibchaweb.hosting.repository.SitioWebRepository;
 
-/** Sitios web de los clientes. Lo usa Perfiles al completar y modificar el perfil del cliente. */
+/** Sitios web de los clientes. Lo usan Perfiles (completar y modificar el perfil del cliente) y Soporte. */
 @Service
 public class SitioWebService {
 
@@ -43,6 +43,12 @@ public class SitioWebService {
         return sitioWebRepository.findByIdPerfilClienteOrderByIdSitio(idPerfilCliente).stream()
                 .map(s -> new SitioWebResponse(s.getIdSitio(), s.getNombreDominio(), s.getPlataforma(), s.getEstado()))
                 .toList();
+    }
+
+    /** Para Soporte (TICK-01): el sitio afectado; null si no existe. */
+    @Transactional(readOnly = true)
+    public SitioWeb obtenerSitio(Long idSitio) {
+        return idSitio == null ? null : sitioWebRepository.findById(idSitio).orElse(null);
     }
 
     private void exigirDominioLibre(String nombreDominio, Long idSitioPropio) {

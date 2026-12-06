@@ -78,6 +78,9 @@ public class SeguridadConfig {
                 .requestMatchers("/api/solicitudes-dominio/**").hasRole("EMPLEADO")
                 // Módulo 7 — Comisiones
                 .requestMatchers("/api/comisiones/**").hasRole("EMPLEADO")
+                // Módulo 9 — Soporte técnico (el cliente registra, el técnico atiende)
+                .requestMatchers("/api/mis-tickets/**").hasRole("CLIENTE")
+                .requestMatchers("/api/tickets/**").hasRole("SOPORTE_TECNICO")
                 // Todo lo demás exige sesión
                 .anyRequest().authenticated());
         return http.build();

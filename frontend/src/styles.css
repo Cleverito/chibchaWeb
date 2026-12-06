@@ -1339,3 +1339,142 @@ button {
 .filas-cheques .total strong:first-child {
   text-align: left;
 }
+
+/* ---------- Soporte ---------- */
+
+/* Historial del ticket como línea de tiempo (figuras 25, 71 y 73) */
+.historial {
+  position: relative;
+  margin: 0;
+  padding: 0 0 4px 42px;
+  list-style: none;
+}
+
+.historial::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: 0;
+  left: 8px;
+  width: 2px;
+  background: var(--borde);
+}
+
+.historial li {
+  position: relative;
+}
+
+.historial li + li {
+  margin-top: 26px;
+}
+
+.historial li::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: -42px;
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid var(--texto);
+  border-radius: 50%;
+  background: var(--fondo);
+}
+
+.historial li.actual::before {
+  background: var(--negro);
+}
+
+.historial strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.historial small {
+  display: block;
+  margin-top: 2px;
+  color: var(--texto-tenue);
+  font-size: 14px;
+}
+
+.historial p {
+  margin-top: 4px;
+  color: #333333;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.insignia.mayusculas {
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* Mis tickets: la fila elegida muestra su seguimiento abajo */
+.tabla-seleccionable tbody tr {
+  cursor: pointer;
+}
+
+.tabla-seleccionable tbody tr.elegida,
+.tabla-tickets tbody tr.resaltada {
+  background: var(--fondo-suave);
+}
+
+.tabla + .seguimiento {
+  margin-top: 22px;
+}
+
+.seguimiento .cabecera-tarjeta {
+  margin-bottom: 22px;
+}
+
+.formulario-ticket .campo + .campo {
+  margin-top: 18px;
+}
+
+.formulario-ticket textarea {
+  min-height: 136px;
+}
+
+.tabla-tickets .ver {
+  font-size: 15px;
+}
+
+.filtros-tickets {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.filtros-tickets .campo {
+  width: 247px;
+}
+
+.asunto-ticket {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.mensaje-ticket {
+  margin-top: 6px;
+  color: #333333;
+  font-size: 16px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.datos-mensaje {
+  margin-top: 22px;
+}
+
+.campo-diagnostico {
+  margin-top: 22px;
+}
+
+.campo-diagnostico textarea {
+  min-height: 136px;
+}
+
+.destino-escalamiento {
+  margin-top: 22px;
+}

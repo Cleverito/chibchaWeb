@@ -219,3 +219,29 @@ UPDATE pago SET fecha = fecha - INTERVAL '1 month' WHERE tipo_pago = 'DOMINIOS' 
 | 5.10 | Volver a generar el mismo periodo (por ejemplo con dos pestañas abiertas) | "No hay comisiones pendientes": no se paga dos veces | 49 |
 | 5.11 | Un pago fallido (tarjeta 9999) en el periodo | No suma al facturado | 47 |
 | 5.12 | El cliente abre `localhost:4200/empleado/comisiones` | Regresa a su inicio | — |
+
+## Paso 6 — Soporte técnico (TICK)
+
+Preparación: un cliente con perfil completo (tiene al menos un sitio web) y tres cuentas de soporte técnico con perfil completo, una por nivel (Nivel 1, 2 y 3).
+
+| N.º | Prueba | Resultado esperado | Fig. |
+|---|---|---|---|
+| 6.1 | Cliente: menú Soporte | Pestaña "Registrar ticket" con sus sitios web, asunto, descripción y el aviso del Nivel 1 | 25 |
+| 6.2 | "Registrar ticket" con asunto y descripción vacíos | "Este campo es obligatorio." en los dos campos | 25 |
+| 6.3 | Registrar un ticket completo | Ventana "Ticket registrado" con #TK-…; "Ver mis tickets" lo muestra elegido | 25 |
+| 6.4 | Mis tickets | Tabla con ticket, asunto, sitio, fecha, nivel y estado "Abierto"; seguimiento con "Ticket registrado" | 25 |
+| 6.5 | Panel del cliente | "Tickets de soporte: 1 abierto · #TK-… · Abierto · Nivel 1" | 10 |
+| 6.6 | Técnico Nivel 1: panel | Por atender en tu nivel, sin resolver por nivel y resueltos del mes; tabla de los tickets de su nivel | 69 |
+| 6.7 | Tickets | Todos con pestañas por nivel y filtro de estado; las filas de su nivel resaltadas | 70 |
+| 6.8 | "Ver detalle" del ticket | Datos, mensaje del cliente e historial; botones activos | 71 |
+| 6.9 | "Atender ticket" | Pantalla de atención; en el historial aparece "En atención · Soporte Nivel 1" | 73 |
+| 6.10 | "No, escalar a Nivel 2" con el diagnóstico vacío | "Escribe el diagnóstico…"; no se guarda | 75 |
+| 6.11 | Escalar con diagnóstico | Ventana "Ticket escalado" con Nivel 1 → Nivel 2 | 76 |
+| 6.12 | El técnico Nivel 1 abre el ticket escalado | Aviso con candado "asignado al Nivel 2" y botones desactivados | 72 |
+| 6.13 | Cliente: Mis tickets | Estado "Escalado", nivel 2 y "Escalado a Nivel 2 · Soporte Nivel 1" con el diagnóstico | 25 |
+| 6.14 | Técnico Nivel 2: atender y resolver con la solución | Ventana "Ticket resuelto" con quién lo atendió y la fecha | 74 |
+| 6.15 | Cliente: Mis tickets | Estado "Resuelto" y la solución en el seguimiento; el panel ya no lo cuenta como abierto | 25 |
+| 6.16 | Escalar un ticket hasta el Nivel 3 y, como técnico Nivel 3, pulsar "Escalar a siguiente nivel" | "No es posible escalar el ticket": el Nivel 3 es el último (decisión 23) | — |
+| 6.17 | Detener el backend con la pantalla de atención abierta y pulsar "Resolver ticket" | "No fue posible guardar el ticket"; el ticket conserva su estado | 77 |
+| 6.18 | En psql: `SELECT id_ticket, estado, nivel_actual FROM ticket;` y `SELECT tipo_accion, nivel, comentario FROM seguimiento_ticket;` | Estados y seguimientos ATENCION, ESCALAMIENTO y RESOLUCION | — |
+| 6.19 | El cliente abre `localhost:4200/soporte/tickets` | Regresa a su inicio | — |

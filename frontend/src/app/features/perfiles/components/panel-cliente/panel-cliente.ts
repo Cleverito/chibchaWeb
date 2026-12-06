@@ -7,11 +7,13 @@ import { Icono } from '../../../../shared/components/icono/icono';
 import { fechaLarga, numero } from '../../../../shared/util/formato';
 import { NOMBRE_PERIODICIDAD, NOMBRE_PLAN, NOMBRE_PLATAFORMA, PerfilDetalle } from '../../modelos/perfil';
 import { MiPerfilApiService } from '../../services/mi-perfil-api.service';
+import { NOMBRE_ESTADO_TICKET, NOMBRE_NIVEL, Ticket } from '../../../soporte/modelos/ticket';
+import { TicketApiService } from '../../../soporte/services/ticket-api.service';
 
 /**
  * Panel principal del cliente (figura 10). Si el perfil aún no está
- * completo, lleva a "Completa tu perfil". La tarjeta de tickets se llena en
- * el paso de Soporte.
+ * completo, lleva a "Completa tu perfil". La tarjeta de tickets cuenta los
+ * que no están resueltos y muestra el más reciente.
  */
 @Component({
   selector: 'app-panel-cliente',
@@ -51,8 +53,14 @@ import { MiPerfilApiService } from '../../services/mi-perfil-api.service';
           </article>
           <article class="tarjeta cifra">
             <span class="rotulo">Tickets de soporte</span>
-            <p class="dato-grande">0 abiertos</p>
-            <p class="dato-pie">No tienes tickets en curso</p>
+            <p class="dato-grande">{{ abiertos().length }} {{ abiertos().length === 1 ? 'abierto' : 'abiertos' }}</p>
+            <p class="dato-pie">
+              @if (abiertos()[0]; as t) {
+                #{{ t.numero }} · {{ estadoTicket[t.estado] }} · {{ nivelTicket[t.nivelActual] }}
+              } @else {
+                No tienes tickets en curso
+              }
+            </p>
           </article>
         </section>
 
@@ -105,6 +113,7 @@ export class PanelCliente implements OnInit {
   private readonly api = inject(MiPerfilApiService);
   private readonly sesion = inject(SesionService);
   private readonly router = inject(Router);
+  private readonly ticketsApi = inject(TicketApiService);
 
   protected readonly nombre = computed(() => this.sesion.actual()?.nombreMostrado.split(' ')[0] ?? '');
   protected readonly perfil = signal<PerfilDetalle | null>(null);
@@ -114,6 +123,10 @@ export class PanelCliente implements OnInit {
   protected readonly nombrePlan = NOMBRE_PLAN;
   protected readonly periodicidad = NOMBRE_PERIODICIDAD;
   protected readonly plataforma = NOMBRE_PLATAFORMA;
+  protected readonly estadoTicket = NOMBRE_ESTADO_TICKET;
+  protected readonly nivelTicket = NOMBRE_NIVEL;
+  /** Tickets sin resolver, del más reciente al más antiguo. */
+  protected readonly abiertos = signal<Ticket[]>([]);
 
   ngOnInit(): void {
     this.api.consultarPerfil().subscribe({
@@ -122,6 +135,10 @@ export class PanelCliente implements OnInit {
           this.router.navigateByUrl('/cliente/completar-perfil');
         } else {
           this.perfil.set(perfil);
+          this.ticketsApi.listarTicketsCliente().subscribe({
+            next: (lista) => this.abiertos.set(lista.filter((t) => t.estado !== 'RESUELTO')),
+            error: () => {},
+          });
         }
       },
       error: (error) => this.error.set(leerError(error).mensaje),

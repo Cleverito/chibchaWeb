@@ -31,6 +31,11 @@ import { SolicitudesDominio } from './features/dominios/components/solicitudes-d
 import { DetalleSolicitud } from './features/dominios/components/detalle-solicitud/detalle-solicitud';
 import { AtenderSolicitud } from './features/dominios/components/atender-solicitud/atender-solicitud';
 import { Comisiones } from './features/comisiones/components/comisiones/comisiones';
+import { SoporteCliente } from './features/soporte/components/soporte-cliente/soporte-cliente';
+import { PanelSoporte } from './features/soporte/components/panel-soporte/panel-soporte';
+import { TicketsSoporte } from './features/soporte/components/tickets-soporte/tickets-soporte';
+import { DetalleTicket } from './features/soporte/components/detalle-ticket/detalle-ticket';
+import { AtenderTicket } from './features/soporte/components/atender-ticket/atender-ticket';
 
 /**
  * Página de un rol: [ruta, título de la pestaña, componente, datos de la ruta].
@@ -66,6 +71,7 @@ function rutasDeRol(prefijo: string, roles: RolUsuario[], paginas: Pagina[]): Ro
  * Paso 3: pagos del cliente y del distribuidor.
  * Paso 4: solicitudes de dominio (cliente) y su atención (empleado).
  * Paso 5: cheques de comisiones de los distribuidores (empleado).
+ * Paso 6: tickets de soporte (cliente y técnico de soporte).
  */
 export const routes: Routes = [
   {
@@ -93,7 +99,8 @@ export const routes: Routes = [
     ['pagos/confirmar', 'Confirmar pago', PagoCliente, { modo: 'confirmar' }],
     ['dominios', 'Dominios', GestionDominios, { tipo: 'registro' }],
     ['dominios/transferencia', 'Dominios', GestionDominios, { tipo: 'transferencia' }],
-    ['soporte', 'Soporte'],
+    ['soporte', 'Soporte', SoporteCliente, { tipo: 'registrar' }],
+    ['soporte/mis-tickets', 'Mis tickets', SoporteCliente, { tipo: 'mis-tickets' }],
   ]),
   ...rutasDeRol('distribuidor', ['DISTRIBUIDOR'], [
     ['inicio', 'Inicio', PanelDistribuidor],
@@ -116,8 +123,10 @@ export const routes: Routes = [
     ['perfiles/:id/modificar', 'Modificar perfil', EditarPerfil, { modo: 'modificar' }],
   ]),
   ...rutasDeRol('soporte', ['SOPORTE_TECNICO'], [
-    ['inicio', 'Inicio'],
-    ['tickets', 'Tickets'],
+    ['inicio', 'Inicio', PanelSoporte],
+    ['tickets', 'Tickets', TicketsSoporte],
+    ['tickets/:id', 'Ticket', DetalleTicket],
+    ['tickets/:id/atender', 'Atender ticket', AtenderTicket],
   ]),
   ...rutasDeRol('admin', ['ADMIN_SISTEMA'], [
     ['inicio', 'Inicio', PanelAdmin],

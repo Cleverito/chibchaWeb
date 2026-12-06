@@ -1,0 +1,105 @@
+<div class="contenido contenido--angosto">
+  @if (ticket(); as t) {
+    <a class="volver" [routerLink]="['/soporte/tickets', t.idTicket]"><app-icono nombre="atras" [tamano]="16" /> Ticket #{{ t.numero }}</a>
+    <header class="encabezado-pagina">
+      <div>
+        <h1 class="titulo-pagina">Atender ticket #{{ t.numero }}</h1>
+        <p class="subtitulo-pagina">Revisa el mensaje del cliente, define si el problema puede solucionarse en tu nivel y registra el diagnóstico.</p>
+      </div>
+    </header>
+
+    <section class="tarjeta">
+      <span class="rotulo">Mensaje inicial del cliente</span>
+      <p class="asunto-ticket">{{ t.asunto }}</p>
+      <p class="mensaje-ticket">{{ t.descripcion }}</p>
+      <dl class="lista-datos datos-mensaje">
+        <div class="dato"><dt>Cliente</dt><dd>{{ t.cliente }}</dd></div>
+        <div class="dato"><dt>Sitio web afectado</dt><dd>{{ t.sitioWeb ?? '—' }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="tarjeta">
+      <span class="rotulo">Historial del ticket</span>
+      <app-historial-ticket [eventos]="t.historial" [resaltarUltimo]="false" />
+    </section>
+
+    <section class="tarjeta">
+      <span class="rotulo">Diagnóstico</span>
+      <p class="pregunta">¿El ticket puede solucionarse en este nivel?</p>
+      <div class="selector" role="radiogroup" aria-label="¿El ticket puede solucionarse en este nivel?">
+        <button type="button" role="radio" [class.activo]="eleccion() === 'resolver'" [attr.aria-checked]="eleccion() === 'resolver'"
+                (click)="elegir('resolver')">Sí, solucionar en {{ nivel[t.nivelActual] }}</button>
+        <button type="button" role="radio" [class.activo]="eleccion() === 'escalar'" [attr.aria-checked]="eleccion() === 'escalar'"
+                (click)="elegir('escalar')">No, escalar{{ siguiente() ? ' a ' + siguiente() : '' }}</button>
+      </div>
+
+      <div class="campo campo-diagnostico" [class.con-error]="errorComentario()">
+        <label for="comentario">{{ eleccion() === 'resolver' ? 'Solución para el cliente' : 'Diagnóstico y motivo del escalamiento' }}</label>
+        <textarea id="comentario" maxlength="2000" [value]="comentario()" (input)="comentario.set(leer($event)); errorComentario.set(null)"
+                  [placeholder]="eleccion() === 'resolver' ? 'Explica al cliente qué se hizo para resolver el problema' : 'Explica por qué el problema no se puede resolver en este nivel'"></textarea>
+        @if (errorComentario(); as e) {
+          <span class="error-campo">{{ e }}</span>
+        } @else if (eleccion() === 'resolver') {
+          <span class="ayuda">El cliente verá este comentario en el seguimiento de su ticket.</span>
+        }
+      </div>
+
+      @if (eleccion() === 'escalar') {
+        <div class="formulario destino-escalamiento">
+          <div class="campo"><label>Nivel de destino</label><app-bloqueado [valor]="siguiente() ?? '—'" /></div>
+          <div class="campo"><label>Nuevo estado</label><app-bloqueado valor="Escalado" /></div>
+        </div>
+      }
+    </section>
+
+    <div class="acciones">
+      <button type="button" class="btn btn--secundario" (click)="cancelar()">Cancelar</button>
+      <button type="button" class="btn" [disabled]="guardando()" (click)="guardar()">
+        {{ eleccion() === 'resolver' ? 'Resolver ticket' : 'Escalar a ' + siguiente() }}
+      </button>
+    </div>
+  } @else if (error(); as mensaje) {
+    <a class="volver" routerLink="/soporte/tickets"><app-icono nombre="atras" [tamano]="16" /> Tickets</a>
+    <div class="vacio">{{ mensaje }}</div>
+  }
+</div>
+
+@if (resultado(); as r) {
+  @if (r.estado === 'RESUELTO') {
+    <app-modal tipo="exito" titulo="Ticket resuelto" (aceptar)="irALista()">
+      <p class="modal-mensaje">El ticket <strong>#{{ r.numero }}</strong> quedó resuelto en el {{ nivel[r.nivelActual] }}.</p>
+      <div class="modal-filas">
+        <div><span>Estado</span><app-estado-ticket [estado]="r.estado" /></div>
+        <div><span>Atendido por</span><strong>{{ r.atendidoPor }}</strong></div>
+        <div><span>Fecha</span><strong>{{ fecha(r.fechaUltimaAccion) }}</strong></div>
+      </div>
+      <p class="modal-nota">El cliente puede ver la solución en el seguimiento de su ticket.</p>
+    </app-modal>
+  } @else {
+    <app-modal tipo="exito" titulo="Ticket escalado" (aceptar)="irALista()">
+      <p class="modal-mensaje">El ticket <strong>#{{ r.numero }}</strong> pasó al siguiente nivel de servicio.</p>
+      <div class="modal-filas">
+        <div><span>Nivel de servicio</span><strong>{{ ticket() ? nivel[ticket()!.nivelActual] : '' }} → {{ nivel[r.nivelActual] }}</strong></div>
+        <div><span>Estado</span><app-estado-ticket [estado]="r.estado" /></div>
+        <div><span>Fecha</span><strong>{{ fecha(r.fechaUltimaAccion) }}</strong></div>
+      </div>
+    </app-modal>
+  }
+} @else if (ultimoNivel(); as n) {
+  <app-modal tipo="alerta" titulo="No es posible escalar el ticket" (aceptar)="ultimoNivel.set(null)">
+    <p class="modal-mensaje">El ticket está en el <strong>{{ n }}</strong>, el último nivel de servicio. Resuélvelo en este nivel.</p>
+  </app-modal>
+} @else if (fallo(); as e) {
+  @if (esFalloTecnico(e)) {
+    <app-modal tipo="alerta" icono="equis" titulo="No fue posible guardar el ticket" (aceptar)="fallo.set(null)">
+      <p class="modal-mensaje">
+        Ocurrió un error al guardar el nuevo estado en la base de datos. El ticket <strong>#{{ ticket()?.numero }}</strong> conserva su estado anterior.
+      </p>
+      <p class="modal-nota sin-margen">Inténtalo de nuevo en unos minutos.</p>
+    </app-modal>
+  } @else {
+    <app-modal tipo="alerta" titulo="No se pudo guardar el ticket" (aceptar)="fallo.set(null)">
+      <p class="modal-mensaje">{{ e.mensaje }}</p>
+    </app-modal>
+  }
+}

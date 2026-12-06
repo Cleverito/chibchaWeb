@@ -137,6 +137,10 @@ Cuando el empleado acepta una solicitud de dominio, el backend genera el XML (DO
 
 El empleado cierra un mes ya terminado: cada distribuidor con pagos de dominios aprobados en ese mes recibe un cheque por el 10 % (Básico) o el 15 % (Premium) de lo que pagó. Los folios (`CHQ-2026-0001`, …) salen de la secuencia `folio_cheque_seq`. Un periodo ya pagado no se vuelve a pagar, y el mes en curso no se puede cerrar.
 
+### Soporte técnico
+
+Los tickets empiezan en el Nivel 1. Solo el técnico del nivel actual del ticket puede atenderlo, resolverlo o escalarlo; en el Nivel 3 (el último) escalar muestra un error. El cliente ve el historial con el nivel que hizo cada acción ("Soporte Nivel 1"), sin el nombre del técnico.
+
 ### Correos simulados
 
 El MVP no envía correos reales. Los correos (contraseña temporal de una cuenta nueva, código de recuperación de contraseña) se escriben en la consola del backend dentro de un bloque `CORREO SIMULADO`.
@@ -167,7 +171,7 @@ Se implementa por pasos; cada paso es un commit en `main`.
 | 3 | Pagos: PAG-01 a 04 (cliente y distribuidor) | Hecho |
 | 4 | Dominios: DOM-00 a 07 (solicitudes del cliente y su atención por el empleado) | Hecho |
 | 5 | Comisiones: COM-01 y 02 (cheques por periodo cerrado) | Hecho |
-| 6 | Soporte: TICK | Pendiente |
+| 6 | Soporte: TICK-01 a 06 (tickets del cliente y su atención por niveles) | Hecho |
 
 Las pantallas del frontend deben verse igual que los mockups de la guía de diseño de interfaz. Los estilos comunes (colores, tipografía, botones, campos, tablas, modales) están en `frontend/src/styles.css`; las pantallas los reutilizan en lugar de definir estilos propios.
 
