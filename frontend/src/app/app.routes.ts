@@ -30,6 +30,7 @@ import { GestionDominios } from './features/dominios/components/gestion-dominios
 import { SolicitudesDominio } from './features/dominios/components/solicitudes-dominio/solicitudes-dominio';
 import { DetalleSolicitud } from './features/dominios/components/detalle-solicitud/detalle-solicitud';
 import { AtenderSolicitud } from './features/dominios/components/atender-solicitud/atender-solicitud';
+import { Comisiones } from './features/comisiones/components/comisiones/comisiones';
 
 /**
  * Página de un rol: [ruta, título de la pestaña, componente, datos de la ruta].
@@ -64,6 +65,7 @@ function rutasDeRol(prefijo: string, roles: RolUsuario[], paginas: Pagina[]): Ro
  * Paso 2c: búsquedas del empleado.
  * Paso 3: pagos del cliente y del distribuidor.
  * Paso 4: solicitudes de dominio (cliente) y su atención (empleado).
+ * Paso 5: cheques de comisiones de los distribuidores (empleado).
  */
 export const routes: Routes = [
   {
@@ -104,7 +106,7 @@ export const routes: Routes = [
     ['dominios', 'Gestión de dominios', SolicitudesDominio],
     ['dominios/:id', 'Solicitud de dominio', DetalleSolicitud],
     ['dominios/:id/atender', 'Atender solicitud', AtenderSolicitud],
-    ['comisiones', 'Comisiones'],
+    ['comisiones', 'Comisiones', Comisiones],
   ]),
   ...rutasDeRol('gestor', ['GESTOR_PERFILES'], [
     ['inicio', 'Inicio', PanelGestor],

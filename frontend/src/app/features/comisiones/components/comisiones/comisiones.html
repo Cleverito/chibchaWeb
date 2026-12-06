@@ -1,0 +1,91 @@
+<div class="contenido">
+  <header class="encabezado-pagina">
+    <div>
+      <h1 class="titulo-pagina">Generar cheques de pago de comisiones</h1>
+      <p class="subtitulo-pagina">
+        Selecciona el periodo de cierre. Se generará un cheque por cada distribuidor con comisión pendiente en ese periodo.
+      </p>
+    </div>
+  </header>
+
+  <section class="tarjeta selector-periodo">
+    <div class="campo">
+      <label for="periodo">Periodo de cierre</label>
+      <select id="periodo" [value]="periodo()" (change)="elegirPeriodo(leer($event))">
+        @for (p of periodos; track p.valor) {
+          <option [value]="p.valor" [selected]="p.valor === periodo()">{{ p.nombre }}</option>
+        }
+      </select>
+    </div>
+    <button type="button" class="btn btn--secundario" [disabled]="consultando()" (click)="consultar()">Consultar comisiones</button>
+  </section>
+
+  @if (consulta(); as c) {
+    @if (c.comisiones.length === 0) {
+      <div class="vacio vacio-comisiones">No hay distribuidores con comisión pendiente para el periodo {{ c.nombrePeriodo }}.</div>
+    } @else {
+      <span class="rotulo">
+        {{ c.cantidadPendientes > 0 ? 'Distribuidores con comisión pendiente' : 'Comisiones pagadas' }} · {{ c.nombrePeriodo }}
+      </span>
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Distribuidor</th><th>Categoría</th><th>Facturado por dominios</th><th>Porcentaje</th><th>Comisión</th><th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of c.comisiones; track f.idPerfilDistribuidor) {
+            <tr>
+              <td class="destacado">{{ f.distribuidor }}</td>
+              <td>{{ categoria[f.categoria] }}</td>
+              <td>${{ numero(f.montoBase) }}</td>
+              <td>{{ porcentaje(f.porcentaje) }}</td>
+              <td class="destacado">${{ numero(f.montoComision) }}</td>
+              <td>
+                @if (f.estado === 'PENDIENTE') {
+                  <span class="insignia insignia--chica insignia--tenue">Pendiente</span>
+                } @else {
+                  <span class="insignia insignia--chica" [attr.title]="f.folio">Pagada</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <div class="pie-comisiones">
+        @if (c.cantidadPendientes > 0) {
+          <p>{{ c.cantidadPendientes }} {{ c.cantidadPendientes === 1 ? 'distribuidor' : 'distribuidores' }} · Total a pagar:
+            <strong>${{ numero(c.totalPendiente) }} COP</strong></p>
+        } @else {
+          <p>Las comisiones de {{ c.nombrePeriodo }} ya se pagaron.</p>
+        }
+        <button type="button" class="btn" [disabled]="c.cantidadPendientes === 0 || generando()" (click)="generarCheques()">
+          Generar cheques del periodo
+        </button>
+      </div>
+    }
+  }
+</div>
+
+@if (generados(); as g) {
+  <app-modal tipo="exito" titulo="Cheques generados" (aceptar)="cerrarGenerados()">
+    <p class="modal-mensaje">
+      Se generaron <strong>{{ g.cheques.length }} {{ g.cheques.length === 1 ? 'cheque' : 'cheques' }}</strong> del periodo
+      {{ g.nombrePeriodo }}. Las comisiones quedaron marcadas como <strong>Pagadas</strong>.
+    </p>
+    <div class="modal-filas filas-cheques">
+      @for (ch of g.cheques; track ch.folio) {
+        <div><span>{{ ch.folio }} · {{ ch.nombreBeneficiario }}</span><strong>${{ numero(ch.monto) }}</strong></div>
+      }
+      <div class="total"><strong>Total</strong><strong>${{ numero(g.total) }} COP</strong></div>
+    </div>
+  </app-modal>
+} @else if (sinComisiones(); as nombre) {
+  <app-modal tipo="alerta" icono="info" titulo="No hay comisiones pendientes" (aceptar)="sinComisiones.set(null)">
+    <p class="modal-mensaje">No hay distribuidores con comisión pendiente para el periodo <strong>{{ nombre }}</strong>.</p>
+  </app-modal>
+} @else if (falloEnvio(); as mensaje) {
+  <app-modal tipo="alerta" titulo="No se pudo completar la operación" (aceptar)="falloEnvio.set(null)">
+    <p class="modal-mensaje">{{ mensaje }}</p>
+  </app-modal>
+}

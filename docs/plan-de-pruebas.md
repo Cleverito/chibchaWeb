@@ -194,3 +194,28 @@ Preparación: un cliente con perfil completo y una cuenta de empleado con perfil
 | 4.24 | Panel del empleado después de enviar | "Solicitudes enviadas" suma 1 (este mes) | 33 |
 | 4.25 | En psql: `SELECT id_solicitud, tipo_tramite, estado, motivo_rechazo FROM solicitud_dominio;` y `SELECT * FROM dominio_tramitado;` | Estados PENDIENTE, ENVIADA y RECHAZADA; un dominio tramitado por solicitud enviada | — |
 | 4.26 | El cliente abre `localhost:4200/empleado/dominios` | Regresa a su inicio | — |
+
+## Paso 5 — Comisiones (COM)
+
+Preparación: el periodo que se cierra debe haber terminado, así que los pagos de prueba de este mes no sirven todavía. Después de hacer uno o más pagos de distribuidores (pruebas 3.10 a 3.13), pásalos al mes anterior en psql:
+
+```
+UPDATE pago SET fecha = fecha - INTERVAL '1 month' WHERE tipo_pago = 'DOMINIOS' AND estado = 'APROBADO';
+```
+
+(Los datos de demostración del final ya traen pagos de meses anteriores.)
+
+| N.º | Prueba | Resultado esperado | Fig. |
+|---|---|---|---|
+| 5.1 | Panel del empleado | "Comisiones pendientes": distribuidores del mes anterior y "Periodo: …" | 33 |
+| 5.2 | Comisiones | Selector con los últimos 12 meses cerrados (el mes anterior elegido) y la tabla de ese mes | 47 |
+| 5.3 | Revisar una fila | Facturado por dominios = suma de sus pagos aprobados del mes; 10 % Básico o 15 % Premium; comisión = facturado × porcentaje | 47 |
+| 5.4 | Pie de la tabla | "n distribuidores · Total a pagar: $… COP" | 47 |
+| 5.5 | Elegir un mes sin pagos → "Consultar comisiones" | Ventana "No hay comisiones pendientes" con el nombre del periodo; la tabla desaparece | 49 |
+| 5.6 | Volver al mes con pagos → "Generar cheques del periodo" | Ventana "Cheques generados" con un folio CHQ-año-número por distribuidor y el total | 48 |
+| 5.7 | Aceptar | La tabla muestra las comisiones como "Pagada" y "Las comisiones de … ya se pagaron"; el botón queda desactivado | 47 |
+| 5.8 | Panel del empleado | "Comisiones pendientes" en 0 para ese periodo | 33 |
+| 5.9 | En psql: `SELECT folio, nombre_beneficiario, monto, fecha_emision FROM cheque;` y `SELECT estado FROM comision;` | Un cheque por distribuidor y las comisiones en PAGADA | — |
+| 5.10 | Volver a generar el mismo periodo (por ejemplo con dos pestañas abiertas) | "No hay comisiones pendientes": no se paga dos veces | 49 |
+| 5.11 | Un pago fallido (tarjeta 9999) en el periodo | No suma al facturado | 47 |
+| 5.12 | El cliente abre `localhost:4200/empleado/comisiones` | Regresa a su inicio | — |

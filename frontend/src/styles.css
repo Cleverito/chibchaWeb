@@ -1293,3 +1293,49 @@ button {
 .campo-motivo textarea {
   min-height: 136px;
 }
+
+/* ---------- Comisiones ---------- */
+
+/* Periodo de cierre y "Consultar comisiones" (figura 47) */
+.selector-periodo {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.selector-periodo .campo {
+  flex: 1;
+}
+
+.selector-periodo .btn {
+  height: 48px;
+  min-width: 217px;
+}
+
+.vacio-comisiones {
+  margin-top: 26px;
+}
+
+.pie-comisiones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 21px;
+  color: var(--texto-tenue);
+  font-size: 15px;
+}
+
+.pie-comisiones strong {
+  color: var(--texto);
+  font-weight: 700;
+}
+
+.filas-cheques > div {
+  color: var(--texto);
+  font-size: 16px !important;
+}
+
+.filas-cheques .total strong:first-child {
+  text-align: left;
+}

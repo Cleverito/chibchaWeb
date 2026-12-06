@@ -76,6 +76,8 @@ public class SeguridadConfig {
                 // Módulo 6 — Gestión de dominios (el cliente solicita, el empleado atiende)
                 .requestMatchers("/api/mis-dominios/**").hasRole("CLIENTE")
                 .requestMatchers("/api/solicitudes-dominio/**").hasRole("EMPLEADO")
+                // Módulo 7 — Comisiones
+                .requestMatchers("/api/comisiones/**").hasRole("EMPLEADO")
                 // Todo lo demás exige sesión
                 .anyRequest().authenticated());
         return http.build();

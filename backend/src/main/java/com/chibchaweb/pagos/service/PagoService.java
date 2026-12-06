@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Locale;
 
 import org.springframework.stereotype.Service;
@@ -151,6 +152,16 @@ public class PagoService {
     private TarifaDominio tarifaVigente() {
         return tarifaDominioRepository.vigente()
                 .orElseThrow(() -> new ErrorNegocio("SIN_TARIFA", "No hay una tarifa de dominios vigente."));
+    }
+
+    /**
+     * Para Comisiones (COM-01): pagos de dominios aprobados en el periodo,
+     * con su distribuidor. Comisiones no usa PagoRepository directamente.
+     */
+    @Transactional(readOnly = true)
+    public List<PagoDominios> listarPagosAprobados(LocalDate periodoInicio, LocalDate periodoFin) {
+        return pagoRepository.buscarPagosDominios(EstadoPago.APROBADO, periodoInicio.atStartOfDay(),
+                periodoFin.plusDays(1).atStartOfDay());
     }
 
     // -------------------------------------------------------------- Común

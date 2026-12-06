@@ -89,8 +89,8 @@ Paquete base del backend: `com.chibchaweb`. Componentes del frontend: `frontend/
 
 | Código | Caso de uso | Actor | Paquete | Servicio.método | Componente Angular |
 |---|---|---|---|---|---|
-| COM-01 | Generar cheques de pago de comisiones | Empleado | `comisiones` | `ComisionService.generarChequesPeriodo` | `comisiones/ComisionesComponent` |
-| COM-02 | Calcular comisión de distribuidor | Sistema | `comisiones` | `Comision.calcular` (dentro de COM-01) | — |
+| COM-01 | Generar cheques de pago de comisiones | Empleado | `comisiones` | `ComisionService.consultarComisiones`, `generarChequesPeriodo` (`Cheque.emitir`, `GeneradorFolio`) | `comisiones/Comisiones`, `perfiles/PanelEmpleado` |
+| COM-02 | Calcular comisión de distribuidor | Sistema | `comisiones` | `Comision.calcular` con `PagoService.listarPagosAprobados` (dentro de COM-01) | — |
 
 ## Módulo 8 — Migración de datos legados (LEG)
 
