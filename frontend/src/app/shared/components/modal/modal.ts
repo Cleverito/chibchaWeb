@@ -1,26 +1,36 @@
 import { Component, input, output } from '@angular/core';
 
+import { Icono, NombreIcono } from '../icono/icono';
+
 /**
  * Ventana modal de los mockups: oscurece la pantalla y muestra al centro
- * un estado de la operación.
- *  - cargando: círculo girando ("Validando tus datos", "Procesando pago").
- *  - exito / error: ícono, título, mensaje y botón "Aceptar".
- *  - confirmar: pregunta con "Cancelar" y el botón de la acción.
- * El contenido extra (por ejemplo, el detalle de un pago) va entre las etiquetas.
+ * el resultado de una operación.
+ *  - cargando: círculo girando ("Validando tus datos", "Ingresando…").
+ *  - exito: ícono negro relleno con ✓ y botón "Aceptar".
+ *  - alerta: ícono de contorno (!, candado o ✕) y botón "Aceptar".
+ *  - confirmar: título a la izquierda, sin ícono, con "Cancelar" y la acción.
+ * El mensaje y el detalle van entre las etiquetas (clases modal-mensaje,
+ * modal-filas y modal-nota).
  */
-export type TipoModal = 'cargando' | 'exito' | 'error' | 'confirmar';
+export type TipoModal = 'cargando' | 'exito' | 'alerta' | 'confirmar';
 
 @Component({
   selector: 'app-modal',
+  imports: [Icono],
   templateUrl: './modal.html',
   styleUrl: './modal.css',
 })
 export class Modal {
   readonly tipo = input.required<TipoModal>();
   readonly titulo = input.required<string>();
-  readonly mensaje = input('');
+  /** Ícono de contorno para las alertas. */
+  readonly icono = input<NombreIcono>('alerta');
   readonly textoAceptar = input('Aceptar');
   readonly textoCancelar = input('Cancelar');
+  /** Muestra el botón Aceptar (en "cargando" nunca se muestra). */
+  readonly conBoton = input(true);
+  /** En "cargando": muestra el ícono de éxito (bienvenida después de iniciar sesión). */
+  readonly iconoExito = input(false);
 
   readonly aceptar = output<void>();
   readonly cancelar = output<void>();

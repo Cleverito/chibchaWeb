@@ -10,9 +10,9 @@ Paquete base del backend: `com.chibchaweb`. Componentes del frontend: `frontend/
 
 | Código | Caso de uso | Actor | Paquete | Servicio.método | Componente Angular |
 |---|---|---|---|---|---|
-| AUTH-01 | Desplegar interfaz de inicio de sesión | Usuario | — | — | `seguridad/InicioSesionComponent` |
-| AUTH-02 | Iniciar sesión | Usuario | `seguridad` | `AutenticacionService.iniciarSesion` | `seguridad/InicioSesionComponent` |
-| AUTH-03 | Recuperar contraseña | Usuario | `seguridad` | `RecuperacionContrasenaService.solicitarRecuperacion`*, `verificarCodigo`, `restablecerContrasena` | `seguridad/RecuperarContrasenaComponent` |
+| AUTH-01 | Desplegar interfaz de inicio de sesión | Usuario | — | — | `seguridad/IniciarSesion` |
+| AUTH-02 | Iniciar sesión | Usuario | `seguridad` | `AutenticacionService.iniciarSesion` | `seguridad/IniciarSesion` |
+| AUTH-03 | Recuperar contraseña | Usuario | `seguridad` | `RecuperacionContrasenaService.solicitarRecuperacion`, `verificarCodigo`, `restablecerContrasena` | `seguridad/RecuperarContrasena` |
 
 ## Módulo 1 — Gestión de clientes (GDC)
 
@@ -28,10 +28,10 @@ Paquete base del backend: `com.chibchaweb`. Componentes del frontend: `frontend/
 
 | Código | Caso de uso | Actor | Paquete | Servicio.método | Componente Angular |
 |---|---|---|---|---|---|
-| GDU-01 | Crear usuario | Administrador | `seguridad` | `UsuarioService.registrarUsuario` (+ `PerfilService.crearPerfilVacio`) | `seguridad/GestionUsuariosComponent` |
-| GDU-02 | Modificar usuario | Administrador | `seguridad` | `UsuarioService.modificarUsuario` | `seguridad/GestionUsuariosComponent` |
-| GDU-03 | Consultar usuario | Administrador | `seguridad` | `UsuarioService.listarUsuarios`, `consultarUsuario` | `seguridad/GestionUsuariosComponent` |
-| GDU-04 | Eliminar usuario | Administrador | `seguridad` | `UsuarioService.eliminarUsuario`* (+ `PerfilService.eliminarPerfilDeUsuario`) | `seguridad/GestionUsuariosComponent` |
+| GDU-01 | Crear usuario | Administrador | `seguridad` | `UsuarioService.registrarUsuario` (+ `PerfilService.crearPerfilVacio`) | `seguridad/CrearUsuario` |
+| GDU-02 | Modificar usuario | Administrador | `seguridad` | `UsuarioService.modificarUsuario` | `seguridad/ModificarUsuario` |
+| GDU-03 | Consultar usuario | Administrador | `seguridad` | `UsuarioService.listarUsuarios`, `consultarUsuario`, `resumen` | `seguridad/GestionUsuarios`, `seguridad/ConsultarUsuario`, `seguridad/PanelAdmin` |
+| GDU-04 | Eliminar usuario | Administrador | `seguridad` | `UsuarioService.eliminarUsuario` (+ `PerfilService.inhabilitarPerfil`) | `seguridad/EliminarUsuario` |
 
 ## Módulo 3 — Consultas y búsquedas (CONS)
 

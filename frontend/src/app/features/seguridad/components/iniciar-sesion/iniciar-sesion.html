@@ -1,0 +1,78 @@
+<section class="caja-publica">
+  <h1 class="titulo-pagina">Iniciar sesión</h1>
+  <p class="subtitulo-pagina">Ingresa con las credenciales de tu cuenta de ChibchaWeb.</p>
+
+  <form novalidate (submit)="iniciarSesion($event)">
+    <div class="campo" [class.con-error]="errorCorreo()">
+      <label for="correo">Correo electrónico</label>
+      <input id="correo" type="email" autocomplete="username" placeholder="nombre@correo.com"
+             [value]="correo()" (input)="correo.set(leer($event))" />
+      @if (errorCorreo(); as error) {
+        <span class="error-campo">{{ error }}</span>
+      }
+    </div>
+
+    <div class="campo" [class.con-error]="errorContrasena()">
+      <label for="contrasena">Contraseña</label>
+      <input id="contrasena" type="password" autocomplete="current-password" placeholder="Tu contraseña"
+             [value]="contrasena()" (input)="contrasena.set(leer($event))" />
+      @if (errorContrasena(); as error) {
+        <span class="error-campo">{{ error }}</span>
+      }
+    </div>
+
+    <div class="olvido">
+      <a class="enlace-texto" routerLink="/recuperar-contrasena">¿Olvidaste tu contraseña?</a>
+    </div>
+
+    <button type="submit" class="btn btn--bloque" [disabled]="enviando()">Iniciar sesión</button>
+  </form>
+</section>
+
+<p class="nota-publica">¿No tienes cuenta? Las cuentas de acceso las crea el administrador de ChibchaWeb.</p>
+
+@if (resultado(); as r) {
+  @switch (r.tipo) {
+    @case ('credenciales') {
+      <app-modal tipo="alerta" titulo="Usuario o contraseña incorrectos" (aceptar)="cerrarModal()">
+        <p class="modal-mensaje">Verifica tus credenciales e inténtalo de nuevo.</p>
+        @if (r.intentosRestantes !== undefined) {
+          <p class="modal-nota sin-margen">
+            Te quedan <strong>{{ r.intentosRestantes }} {{ r.intentosRestantes === 1 ? 'intento' : 'intentos' }}</strong>.
+            Después de {{ r.maxIntentos }} intentos fallidos, la cuenta se suspende durante {{ r.minutosBloqueo }} minutos.
+          </p>
+        }
+      </app-modal>
+    }
+    @case ('bloqueada') {
+      <app-modal tipo="alerta" icono="candado" titulo="Cuenta suspendida temporalmente" (aceptar)="cerrarModal()">
+        <p class="modal-mensaje">
+          Superaste el máximo de <strong>{{ r.maxIntentos }} intentos fallidos</strong> de inicio de sesión.
+        </p>
+        <div class="modal-filas">
+          <div><span>Podrás intentarlo de nuevo en</span><strong>{{ cuentaRegresiva() }} min</strong></div>
+        </div>
+        <p class="modal-nota">Si olvidaste tu contraseña, puedes recuperarla cuando termine la suspensión.</p>
+      </app-modal>
+    }
+    @case ('suspendida') {
+      <app-modal tipo="alerta" icono="candado" titulo="Cuenta suspendida" (aceptar)="cerrarModal()">
+        <p class="modal-mensaje">{{ r.mensaje }}</p>
+      </app-modal>
+    }
+    @case ('error') {
+      <app-modal tipo="alerta" titulo="No se pudo iniciar sesión" (aceptar)="cerrarModal()">
+        <p class="modal-mensaje">{{ r.mensaje }}</p>
+      </app-modal>
+    }
+    @case ('bienvenida') {
+      <app-modal tipo="cargando" [iconoExito]="true" [titulo]="'Hola, ' + r.sesion.nombreMostrado.split(' ')[0]">
+        <p class="modal-mensaje">Iniciaste sesión correctamente.</p>
+        <div class="modal-filas">
+          <div><span>Rol</span><strong>{{ nombreRol[r.sesion.rol] }}</strong></div>
+        </div>
+        <span cargando>Ingresando a tu panel principal...</span>
+      </app-modal>
+    }
+  }
+}

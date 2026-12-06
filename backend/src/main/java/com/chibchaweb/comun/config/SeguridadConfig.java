@@ -1,26 +1,35 @@
 package com.chibchaweb.comun.config;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import com.chibchaweb.seguridad.domain.GeneradorToken;
+import com.chibchaweb.seguridad.infraestructura.FiltroJwt;
+import com.chibchaweb.seguridad.repository.UsuarioRepository;
+
+import jakarta.servlet.http.HttpServletResponse;
+
 /**
- * Configuración de seguridad web.
+ * Configuración de seguridad web (RBAC).
  *
- * <p>Paso 0: la API no guarda sesión en el servidor (cada petición traerá su
- * token JWT) y acepta peticiones del frontend en Angular. Todavía no hay rutas
- * protegidas: el filtro JWT y los permisos por rol se agregan en el paso 1
- * (módulo de Seguridad).
+ * <p>La API no guarda sesión en el servidor: cada petición trae su token JWT,
+ * que valida {@link FiltroJwt}. Las reglas de acceso por rol están en
+ * {@link #filtroSeguridad}; cada paso del plan agrega las rutas de su módulo.
  */
 @Configuration
 public class SeguridadConfig {
@@ -29,14 +38,33 @@ public class SeguridadConfig {
     private List<String> origenesPermitidos;
 
     @Bean
-    public SecurityFilterChain filtroSeguridad(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filtroSeguridad(HttpSecurity http, GeneradorToken generadorToken,
+                                               UsuarioRepository usuarioRepository) throws Exception {
         http
             .cors(Customizer.withDefaults())
             .csrf(AbstractHttpConfigurer::disable)
             .httpBasic(AbstractHttpConfigurer::disable)
             .formLogin(AbstractHttpConfigurer::disable)
+            .logout(AbstractHttpConfigurer::disable)
             .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(rutas -> rutas.anyRequest().permitAll());
+            .addFilterBefore(new FiltroJwt(generadorToken, usuarioRepository),
+                    UsernamePasswordAuthenticationFilter.class)
+            .exceptionHandling(errores -> errores
+                .authenticationEntryPoint((peticion, respuesta, e) -> escribirError(respuesta,
+                        HttpServletResponse.SC_UNAUTHORIZED, "SESION_REQUERIDA",
+                        "Tu sesión no está activa. Inicia sesión de nuevo."))
+                .accessDeniedHandler((peticion, respuesta, e) -> escribirError(respuesta,
+                        HttpServletResponse.SC_FORBIDDEN, "SIN_PERMISO",
+                        "No tienes permiso para realizar esta acción.")))
+            .authorizeHttpRequests(rutas -> rutas
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                .requestMatchers("/actuator/health", "/error").permitAll()
+                // Módulo 0 — Control de acceso
+                .requestMatchers("/api/auth/**").permitAll()
+                // Módulo 2 — Gestión de usuarios
+                .requestMatchers("/api/usuarios/**").hasRole("ADMIN_SISTEMA")
+                // Todo lo demás exige sesión
+                .anyRequest().authenticated());
         return http.build();
     }
 
@@ -51,5 +79,15 @@ public class SeguridadConfig {
         UrlBasedCorsConfigurationSource fuente = new UrlBasedCorsConfigurationSource();
         fuente.registerCorsConfiguration("/api/**", cors);
         return fuente;
+    }
+
+    /** Respuesta de error con el mismo formato que ErrorRespuesta. */
+    private static void escribirError(HttpServletResponse respuesta, int estado, String codigo, String mensaje)
+            throws java.io.IOException {
+        respuesta.setStatus(estado);
+        respuesta.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        respuesta.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        respuesta.getWriter().write("{\"estado\":" + estado + ",\"codigo\":\"" + codigo
+                + "\",\"mensaje\":\"" + mensaje + "\",\"errores\":{},\"datos\":{}}");
     }
 }

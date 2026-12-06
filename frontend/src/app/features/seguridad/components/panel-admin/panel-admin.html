@@ -1,0 +1,59 @@
+<div class="contenido">
+  <header class="encabezado-pagina">
+    <div>
+      <h1 class="titulo-pagina">Hola, {{ nombre() }}</h1>
+      <p class="subtitulo-pagina">Resumen de las cuentas de usuario de ChibchaWeb.</p>
+    </div>
+  </header>
+
+  @if (error(); as mensaje) {
+    <div class="vacio">{{ mensaje }}</div>
+  } @else if (resumen(); as r) {
+    <section class="grilla-3">
+      <article class="tarjeta cifra">
+        <span class="rotulo">Cuentas de usuario</span>
+        <p class="dato-grande">{{ numero(r.totalCuentas) }}</p>
+        <p class="dato-pie">
+          {{ numero(r.clientes) }} {{ r.clientes === 1 ? 'cliente' : 'clientes' }} ·
+          {{ numero(r.distribuidores) }} {{ r.distribuidores === 1 ? 'distribuidor' : 'distribuidores' }} ·
+          {{ numero(r.empleados) }} {{ r.empleados === 1 ? 'empleado' : 'empleados' }}
+        </p>
+      </article>
+      <article class="tarjeta cifra">
+        <span class="rotulo">Perfiles por completar</span>
+        <p class="dato-grande">{{ numero(r.perfilesPorCompletar) }}</p>
+        <p class="dato-pie">Pendiente del gestor de perfiles</p>
+      </article>
+      <article class="tarjeta cifra">
+        <span class="rotulo">Cuentas suspendidas</span>
+        <p class="dato-grande">{{ numero(r.cuentasSuspendidas) }}</p>
+        <p class="dato-pie">Por perfil de negocio inhabilitado</p>
+      </article>
+    </section>
+
+    <span class="rotulo">Cuentas creadas recientemente</span>
+    <app-tabla-usuarios [usuarios]="r.recientes" (eliminar)="porEliminar.set($event)" />
+  }
+
+  <span class="rotulo">Accesos rápidos</span>
+  <section class="grilla-3">
+    <a class="acceso" routerLink="/admin/usuarios/crear">
+      <span class="icono-caja"><app-icono nombre="mas" /></span>
+      <span class="texto-acceso">
+        <strong>Crear usuario</strong>
+        <span>Nueva cuenta de acceso con su rol</span>
+      </span>
+    </a>
+    <a class="acceso" routerLink="/admin/usuarios">
+      <span class="icono-caja"><app-icono nombre="persona" /></span>
+      <span class="texto-acceso">
+        <strong>Gestión de usuarios</strong>
+        <span>Consultar, modificar o eliminar cuentas</span>
+      </span>
+    </a>
+  </section>
+</div>
+
+@if (porEliminar(); as usuario) {
+  <app-eliminar-usuario [usuario]="usuario" (terminado)="finEliminar($event)" />
+}

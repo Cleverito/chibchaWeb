@@ -1,0 +1,35 @@
+<div class="contenido">
+  <header class="encabezado-pagina">
+    <div>
+      <h1 class="titulo-pagina">Gestión de usuarios</h1>
+      <p class="subtitulo-pagina">Cuentas de acceso de empleados, distribuidores y clientes.</p>
+    </div>
+    <a class="btn" routerLink="/admin/usuarios/crear"><app-icono nombre="mas" [tamano]="18" [trazo]="2" /> Crear usuario</a>
+  </header>
+
+  <form class="buscador" novalidate (submit)="buscar($event)">
+    <div class="con-lupa">
+      <app-icono nombre="lupa" [tamano]="18" />
+      <input type="search" placeholder="Buscar por usuario o correo" aria-label="Buscar por usuario o correo"
+             [value]="texto()" (input)="texto.set(leer($event))" />
+    </div>
+    <select aria-label="Filtrar por rol" [value]="rol()" (change)="rol.set($any(leer($event)))">
+      <option value="">Rol: todos</option>
+      @for (opcion of roles; track opcion[0]) {
+        <option [value]="opcion[0]">Rol: {{ opcion[1] }}</option>
+      }
+    </select>
+    <button type="submit" class="btn">Buscar</button>
+  </form>
+
+  @if (error(); as mensaje) {
+    <div class="vacio">{{ mensaje }}</div>
+  } @else if (usuarios(); as lista) {
+    <app-tabla-usuarios [usuarios]="lista" (eliminar)="porEliminar.set($event)" />
+    <p class="pie-tabla">Mostrando {{ numero(lista.length) }} de {{ numero(total()) }} cuentas de usuario</p>
+  }
+</div>
+
+@if (porEliminar(); as usuario) {
+  <app-eliminar-usuario [usuario]="usuario" (terminado)="finEliminar($event)" />
+}

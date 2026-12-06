@@ -14,7 +14,7 @@ import { BarraSuperior } from '../barra-superior/barra-superior';
   styles: `
     .fondo {
       min-height: calc(100vh - var(--alto-barra));
-      background: var(--fondo-suave);
+      background: var(--fondo);
     }
   `,
 })

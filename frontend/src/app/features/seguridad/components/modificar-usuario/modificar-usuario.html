@@ -1,0 +1,114 @@
+<div class="contenido contenido--angosto">
+  <a class="volver" routerLink="/admin/usuarios"><app-icono nombre="atras" [tamano]="16" /> Gestión de usuarios</a>
+
+  @if (error(); as mensaje) {
+    <div class="vacio">{{ mensaje }}</div>
+  } @else if (original(); as u) {
+    <header class="encabezado-pagina">
+      <div>
+        <h1 class="titulo-pagina">Modificar usuario</h1>
+        <p class="subtitulo-pagina">{{ u.correo }} · el formulario muestra los datos actuales de la cuenta.</p>
+      </div>
+    </header>
+
+    <form novalidate (submit)="guardar($event)">
+      <section class="tarjeta">
+        <span class="rotulo">Datos de la cuenta</span>
+        <div class="formulario">
+          <div class="campo" [class.con-error]="errorCorreo()">
+            <label for="correo">Correo electrónico (usuario)</label>
+            <input id="correo" type="email" autocomplete="off" [value]="correo()" (input)="correo.set(leer($event))" />
+            @if (errorCorreo(); as e) {
+              <span class="error-campo">{{ e }}</span>
+            }
+          </div>
+          <div class="campo" [class.con-error]="errorNombre()">
+            <label for="nombre">Nombre para mostrar</label>
+            <input id="nombre" type="text" autocomplete="off" maxlength="100"
+                   [value]="nombreMostrado()" (input)="nombreMostrado.set(leer($event))" />
+            @if (errorNombre(); as e) {
+              <span class="error-campo">{{ e }}</span>
+            }
+          </div>
+          <div class="campo">
+            <label for="rol">Rol</label>
+            @if (rolesPosibles(); as roles) {
+              <select id="rol" (change)="rol.set($any(leer($event)))">
+                @for (opcion of roles; track opcion) {
+                  <option [value]="opcion" [selected]="opcion === rol()">{{ nombreRol[opcion] }}</option>
+                }
+              </select>
+            } @else {
+              <div class="control">
+                <input id="rol" type="text" disabled [value]="nombreRol[rol()]" />
+                <app-icono class="candado-campo" nombre="candado" [tamano]="18" />
+              </div>
+            }
+            @if (rol() !== u.rol) {
+              <span class="ayuda">Valor anterior: {{ nombreRol[u.rol] }}</span>
+            }
+          </div>
+          <div class="campo">
+            <span class="etiqueta">Estado de la cuenta</span>
+            <div class="selector" role="radiogroup" aria-label="Estado de la cuenta">
+              <button type="button" role="radio" [class.activo]="estado() === 'ACTIVO'"
+                      [attr.aria-checked]="estado() === 'ACTIVO'" (click)="estado.set('ACTIVO')">Activa</button>
+              <button type="button" role="radio" [class.activo]="estado() === 'SUSPENDIDO'"
+                      [attr.aria-checked]="estado() === 'SUSPENDIDO'" (click)="estado.set('SUSPENDIDO')">Suspendida</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tarjeta">
+        <span class="rotulo">Perfil de negocio asociado</span>
+        @if (u.perfil; as p) {
+          <dl class="lista-datos">
+            <div class="dato"><dt>Tipo</dt><dd>{{ nombreTipo[p.tipo] }}</dd></div>
+            @if (p.tipo === 'EMPLEADO') {
+              <div class="dato"><dt>Cargo registrado</dt><dd>{{ cargo() }}</dd></div>
+            } @else {
+              <div class="dato"><dt>Titular</dt><dd>{{ p.titular || 'Por completar' }}</dd></div>
+            }
+          </dl>
+          <p class="ayuda-tarjeta">Los datos del perfil de negocio solo los modifica el gestor de perfiles.</p>
+        } @else {
+          <p class="texto-suave">Esta cuenta de administración no tiene perfil de negocio.</p>
+        }
+      </section>
+
+      <p class="aviso aviso--centrado">
+        <app-icono nombre="info" [tamano]="20" />
+        <span>La modificación quedará registrada en el historial.</span>
+      </p>
+
+      <div class="acciones">
+        <a class="btn btn--secundario" [routerLink]="['/admin/usuarios', u.idUsuario]">Cancelar</a>
+        <button type="submit" class="btn" [disabled]="enviando()">Guardar cambios</button>
+      </div>
+    </form>
+  }
+</div>
+
+@if (resultado(); as r) {
+  @switch (r.tipo) {
+    @case ('guardado') {
+      <app-modal tipo="exito" titulo="Cambios guardados" (aceptar)="cerrarModal()">
+        <p class="modal-mensaje">Los cambios de la cuenta <strong>{{ correo() }}</strong> quedaron registrados en el historial.</p>
+      </app-modal>
+    }
+    @case ('en-uso') {
+      <app-modal tipo="alerta" titulo="Datos de acceso en uso" (aceptar)="cerrarModal()">
+        <p class="modal-mensaje">
+          El correo <strong>{{ correo().trim().toLowerCase() }}</strong> ya pertenece a otra cuenta de usuario.
+          Los cambios no se guardaron.
+        </p>
+      </app-modal>
+    }
+    @case ('error') {
+      <app-modal tipo="alerta" titulo="No se pudieron guardar los cambios" (aceptar)="cerrarModal()">
+        <p class="modal-mensaje">{{ r.mensaje }}</p>
+      </app-modal>
+    }
+  }
+}

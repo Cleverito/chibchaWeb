@@ -1,0 +1,135 @@
+<section class="caja-publica">
+  @switch (paso()) {
+    @case ('correo') {
+      <span class="icono-circulo"><app-icono nombre="candado" [tamano]="20" /></span>
+      <h1 class="titulo-pagina">Recuperar contraseña</h1>
+      <p class="subtitulo-pagina">
+        Ingresa el correo asociado a tu cuenta. Te enviaremos un código de verificación.
+      </p>
+
+      <form novalidate (submit)="enviarCodigo($event)">
+        <div class="campo" [class.con-error]="errorCorreo()">
+          <label for="correo">Correo electrónico registrado</label>
+          <input id="correo" type="email" autocomplete="email" placeholder="nombre@correo.com"
+                 [value]="correo()" (input)="correo.set(leer($event))" />
+          @if (errorCorreo(); as error) {
+            <span class="error-campo">{{ error }}</span>
+          }
+        </div>
+        <button type="submit" class="btn btn--bloque separado" [disabled]="enviando()">Enviar código</button>
+      </form>
+
+      <p class="acciones-publicas">
+        <a class="enlace-texto" routerLink="/iniciar-sesion">Volver a iniciar sesión</a>
+      </p>
+    }
+
+    @case ('codigo') {
+      <span class="icono-circulo"><app-icono nombre="info" [tamano]="20" /></span>
+      <h1 class="titulo-pagina">Revisa tu correo</h1>
+      <p class="subtitulo-pagina">
+        Enviamos un código de 6 dígitos a <strong class="fuerte">{{ correoEnmascarado() }}</strong>.
+      </p>
+
+      <form novalidate (submit)="verificarCodigo($event)">
+        <div class="campo" [class.con-error]="errorCodigo()">
+          <label for="digito-0">Código de verificación</label>
+          <div class="casillas">
+            @for (digito of digitos(); track $index) {
+              <input #casilla [id]="'digito-' + $index" type="text" inputmode="numeric" maxlength="6"
+                     autocomplete="one-time-code" [attr.aria-label]="'Dígito ' + ($index + 1)"
+                     [value]="digito" (input)="escribirDigito($index, $event)"
+                     (keydown)="teclaDigito($index, $event)" (paste)="pegarCodigo($index, $event)" />
+            }
+          </div>
+          @if (errorCodigo(); as error) {
+            <span class="error-campo">{{ error }}</span>
+          }
+        </div>
+        <button type="submit" class="btn btn--bloque separado" [disabled]="enviando()">Verificar código</button>
+      </form>
+
+      <p class="pie-codigo">
+        @if (reenviado()) {
+          Te enviamos un código nuevo
+        } @else {
+          ¿No te llegó? <button type="button" class="enlace-texto" [disabled]="enviando()"
+                                (click)="reenviarCodigo()">Reenviar código</button>
+        }
+        · El código vence en 15 minutos
+      </p>
+    }
+
+    @case ('nueva') {
+      <span class="icono-circulo"><app-icono nombre="candado" [tamano]="20" /></span>
+      <h1 class="titulo-pagina">Crea una nueva contraseña</h1>
+      <p class="subtitulo-pagina">Código verificado. Define la nueva contraseña de tu cuenta.</p>
+
+      <form novalidate (submit)="restablecer($event)">
+        <div class="campo" [class.con-error]="errorNueva()">
+          <label for="nueva">Nueva contraseña</label>
+          <input id="nueva" type="password" autocomplete="new-password"
+                 [value]="nueva()" (input)="nueva.set(leer($event))" />
+          @if (errorNueva(); as error) {
+            <span class="error-campo">{{ error }}</span>
+          }
+        </div>
+        <div class="campo" [class.con-error]="errorConfirmacion()">
+          <label for="confirmacion">Confirmar nueva contraseña</label>
+          <input id="confirmacion" type="password" autocomplete="new-password"
+                 [value]="confirmacion()" (input)="confirmacion.set(leer($event))" />
+          @if (errorConfirmacion(); as error) {
+            <span class="error-campo">{{ error }}</span>
+          }
+        </div>
+
+        <ul class="requisitos">
+          @for (requisito of requisitos(); track requisito.texto) {
+            <li [class.cumple]="requisito.cumple">
+              <app-icono [nombre]="requisito.cumple ? 'cheque' : 'equis'" [tamano]="14" [trazo]="2" />
+              {{ requisito.texto }}
+            </li>
+          }
+        </ul>
+
+        <button type="submit" class="btn btn--bloque" [disabled]="enviando()">Restablecer contraseña</button>
+      </form>
+    }
+  }
+</section>
+
+@if (resultado(); as r) {
+  @switch (r.tipo) {
+    @case ('codigo-invalido') {
+      <app-modal tipo="alerta" icono="equis" titulo="Código no válido" (aceptar)="cerrarModal()">
+        <p class="modal-mensaje">
+          El código ingresado no coincide o ya expiró. Revisa el correo o solicita un código nuevo.
+        </p>
+      </app-modal>
+    }
+    @case ('bloqueada') {
+      <app-modal tipo="alerta" icono="candado" titulo="Cuenta suspendida temporalmente" (aceptar)="cerrarModal()">
+        <p class="modal-mensaje">{{ r.mensaje }}</p>
+      </app-modal>
+    }
+    @case ('no-cumple') {
+      <app-modal tipo="alerta" titulo="La contraseña no cumple los requisitos" (aceptar)="cerrarModal()">
+        <p class="modal-mensaje">
+          La nueva contraseña debe tener al menos 8 caracteres, una <strong>letra mayúscula</strong>
+          y un <strong>número</strong>. A la contraseña ingresada le falta {{ unirFaltantes(r.faltantes) }}.
+        </p>
+      </app-modal>
+    }
+    @case ('error') {
+      <app-modal tipo="alerta" titulo="No se pudo completar la solicitud" (aceptar)="cerrarModal()">
+        <p class="modal-mensaje">{{ r.mensaje }}</p>
+      </app-modal>
+    }
+    @case ('restablecida') {
+      <app-modal tipo="exito" titulo="Contraseña restablecida" textoAceptar="Ir a iniciar sesión"
+                 (aceptar)="irAIniciarSesion()">
+        <p class="modal-mensaje">Tu contraseña se actualizó. Ya puedes iniciar sesión con la nueva contraseña.</p>
+      </app-modal>
+    }
+  }
+}

@@ -1,0 +1,67 @@
+<div class="contenido">
+  <a class="volver" routerLink="/admin/usuarios"><app-icono nombre="atras" [tamano]="16" /> Gestión de usuarios</a>
+
+  @if (error(); as mensaje) {
+    <div class="vacio">{{ mensaje }}</div>
+  } @else if (usuario(); as u) {
+    <header class="encabezado-pagina">
+      <div>
+        <h1 class="titulo-pagina titulo-correo">{{ u.correo }}</h1>
+        <p class="subtitulo-pagina">Cuenta de usuario · creada el {{ fechaLarga(u.fechaCreacion) }}</p>
+      </div>
+      <span class="insignia" [class.insignia--contorno]="u.estado !== 'ACTIVO'">{{ estadoUsuario[u.estado] }}</span>
+    </header>
+
+    <div class="grilla-2 tarjetas-usuario">
+      <section class="tarjeta">
+        <span class="rotulo">Credenciales</span>
+        <dl class="lista-datos">
+          <div class="dato"><dt>Usuario</dt><dd>{{ u.correo }}</dd></div>
+          <div class="dato">
+            <dt>Contraseña</dt>
+            <dd>{{ u.fechaCambioContrasena ? 'Cambiada el ' + fechaCorta(u.fechaCambioContrasena) : 'Temporal, sin cambiar' }}</dd>
+          </div>
+          <div class="dato"><dt>Último acceso</dt><dd>{{ u.ultimoAcceso ? fechaHora(u.ultimoAcceso) : 'Sin accesos' }}</dd></div>
+        </dl>
+      </section>
+
+      <section class="tarjeta">
+        <span class="rotulo">Rol y estado</span>
+        <dl class="lista-datos">
+          <div class="dato"><dt>Rol asignado</dt><dd>{{ nombreRol[u.rol] }}</dd></div>
+          <div class="dato"><dt>Estado de la cuenta</dt><dd>{{ estadoUsuario[u.estado] }}</dd></div>
+          <div class="dato"><dt>Sesiones abiertas</dt><dd>{{ u.sesionesAbiertas }}</dd></div>
+        </dl>
+      </section>
+    </div>
+
+    <section class="tarjeta">
+      <span class="rotulo">Perfil de negocio asociado</span>
+      @if (u.perfil; as p) {
+        <dl class="lista-datos">
+          <div class="dato"><dt>Tipo</dt><dd>{{ nombreTipo[p.tipo] }}</dd></div>
+          <div class="dato"><dt>Titular</dt><dd>{{ p.titular || 'Por completar' }}</dd></div>
+          <div class="dato"><dt>Estado del perfil</dt><dd>{{ estadoPerfil[p.estado] }}</dd></div>
+          <div class="dato"><dt>Gestionado por</dt><dd>Gestor de perfiles</dd></div>
+        </dl>
+      } @else {
+        <p class="texto-suave">Esta cuenta de administración no tiene perfil de negocio.</p>
+      }
+    </section>
+
+    @if (!esPropia()) {
+      <div class="acciones">
+        <button type="button" class="btn btn--secundario" (click)="eliminando.set(true)">
+          <app-icono nombre="equis" [tamano]="18" /> Eliminar usuario
+        </button>
+        <a class="btn" [routerLink]="['/admin/usuarios', u.idUsuario, 'modificar']">
+          <app-icono nombre="lapiz" [tamano]="18" /> Modificar usuario
+        </a>
+      </div>
+    }
+
+    @if (eliminando()) {
+      <app-eliminar-usuario [usuario]="u" (terminado)="finEliminar($event)" />
+    }
+  }
+</div>

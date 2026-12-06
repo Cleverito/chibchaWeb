@@ -81,15 +81,44 @@ Cada vez que cambie `schema.sql` hay que volver a ejecutar estos comandos (se bo
 
 ## 2. Ejecutar el backend
 
-La contraseña de PostgreSQL no se guarda en el repositorio: se lee de la variable de entorno `DB_PASSWORD`. En PowerShell:
+Las contraseñas no se guardan en el repositorio: se leen de variables de entorno.
+
+| Variable | Obligatoria | Para qué |
+|---|---|---|
+| `DB_PASSWORD` | Sí | Contraseña del usuario `postgres` |
+| `ADMIN_PASSWORD` | No | Contraseña de la cuenta de administrador que se crea al primer arranque. Si no se define, el backend genera una y la muestra en la consola |
+| `JWT_SECRETO` | No | Clave para firmar los tokens de sesión (32 caracteres o más). Si no se define, se genera una al arrancar y las sesiones se cierran cada vez que se reinicia el backend |
+
+En **cmd** (Windows):
 
 ```
 cd backend
-$env:DB_PASSWORD = "tu-contraseña"
-./mvnw spring-boot:run
+set DB_PASSWORD=tu-contraseña
+mvnw spring-boot:run
 ```
 
+En PowerShell: `$env:DB_PASSWORD = "tu-contraseña"` y luego `./mvnw spring-boot:run`.
+
 El backend queda en http://localhost:8080. Para comprobar que arrancó: http://localhost:8080/actuator/health debe responder `{"status":"UP"}`.
+
+### Primer ingreso
+
+Al arrancar con la base vacía, el backend crea la cuenta del administrador del sistema, `admin@chibchaweb.co`. Si no se definió `ADMIN_PASSWORD`, la contraseña aparece en la consola del backend en un bloque como este:
+
+```
+============ ADMINISTRADOR INICIAL CREADO ============
+Correo:     admin@chibchaweb.co
+Contraseña: ...
+=====================================================
+```
+
+Esa contraseña solo se muestra una vez; si se pierde, se puede usar **¿Olvidaste tu contraseña?** (el código llega a la consola) o volver a crear la base de datos.
+
+Con esa cuenta se entra a **Gestión de usuarios** y se crean las demás cuentas.
+
+### Correos simulados
+
+El MVP no envía correos reales. Los correos (contraseña temporal de una cuenta nueva, código de recuperación de contraseña) se escriben en la consola del backend dentro de un bloque `CORREO SIMULADO`.
 
 Hibernate está en modo `validate`: si una clase del dominio no coincide con las tablas de `schema.sql`, la aplicación no arranca y el error dice qué tabla o columna falta.
 
@@ -110,7 +139,7 @@ Se implementa por pasos; cada paso es un commit en `main`.
 | Paso | Contenido | Estado |
 |---|---|---|
 | 0 | Base: DDL, configuración del backend, estilos y estructura del frontend | Hecho |
-| 1 | Seguridad: AUTH-01 a 03 y GDU | Pendiente |
+| 1 | Seguridad: AUTH-01 a 03 y GDU | Hecho |
 | 2 | Perfiles y Hosting: GDC, GDP, CONS | Pendiente |
 | 3 | Pagos: PAG y GDC-04 | Pendiente |
 | 4 | Dominios: DOM | Pendiente |

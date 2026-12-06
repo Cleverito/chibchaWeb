@@ -1,3 +1,4 @@
+import { Type } from '@angular/core';
 import { Routes } from '@angular/router';
 
 import { RolUsuario } from './core/modelos/rol-usuario';
@@ -5,9 +6,19 @@ import { sesionGuard } from './core/guards/sesion.guard';
 import { Marco } from './shared/components/marco/marco';
 import { MarcoPublico } from './shared/components/marco-publico/marco-publico';
 import { EnConstruccion } from './shared/components/en-construccion/en-construccion';
+import { IniciarSesion } from './features/seguridad/components/iniciar-sesion/iniciar-sesion';
+import { RecuperarContrasena } from './features/seguridad/components/recuperar-contrasena/recuperar-contrasena';
+import { PanelAdmin } from './features/seguridad/components/panel-admin/panel-admin';
+import { GestionUsuarios } from './features/seguridad/components/gestion-usuarios/gestion-usuarios';
+import { CrearUsuario } from './features/seguridad/components/crear-usuario/crear-usuario';
+import { ConsultarUsuario } from './features/seguridad/components/consultar-usuario/consultar-usuario';
+import { ModificarUsuario } from './features/seguridad/components/modificar-usuario/modificar-usuario';
+
+/** Página de un rol: [ruta, título de la pestaña, componente]. Sin componente usa EnConstruccion. */
+type Pagina = [string, string, Type<unknown>?];
 
 /** Rutas de un rol: todas pasan por el guard y solo admiten ese rol. */
-function rutasDeRol(prefijo: string, roles: RolUsuario[], paginas: [string, string][]): Routes {
+function rutasDeRol(prefijo: string, roles: RolUsuario[], paginas: Pagina[]): Routes {
   return [
     {
       path: prefijo,
@@ -15,7 +26,7 @@ function rutasDeRol(prefijo: string, roles: RolUsuario[], paginas: [string, stri
       canActivate: [sesionGuard],
       data: { roles },
       children: [
-        ...paginas.map(([path, title]) => ({ path, title, component: EnConstruccion })),
+        ...paginas.map(([path, title, component]) => ({ path, title, component: component ?? EnConstruccion })),
         { path: '', pathMatch: 'full' as const, redirectTo: paginas[0][0] },
       ],
     },
@@ -23,16 +34,17 @@ function rutasDeRol(prefijo: string, roles: RolUsuario[], paginas: [string, stri
 }
 
 /*
- * Paso 0: todas las pantallas usan EnConstruccion. Cada paso del plan
- * reemplaza el componente de sus rutas por la pantalla real.
+ * Las pantallas que aún no se implementan usan EnConstruccion. Cada paso
+ * del plan reemplaza el componente de sus rutas por la pantalla real.
+ * Paso 1: inicio de sesión, recuperar contraseña y gestión de usuarios.
  */
 export const routes: Routes = [
   {
     path: '',
     component: MarcoPublico,
     children: [
-      { path: 'iniciar-sesion', title: 'Iniciar sesión', component: EnConstruccion },
-      { path: 'recuperar-contrasena', title: 'Recuperar contraseña', component: EnConstruccion },
+      { path: 'iniciar-sesion', title: 'Iniciar sesión · ChibchaWeb', component: IniciarSesion },
+      { path: 'recuperar-contrasena', title: 'Recuperar contraseña · ChibchaWeb', component: RecuperarContrasena },
       { path: '', pathMatch: 'full', redirectTo: 'iniciar-sesion' },
     ],
   },
@@ -62,8 +74,11 @@ export const routes: Routes = [
     ['tickets', 'Tickets'],
   ]),
   ...rutasDeRol('admin', ['ADMIN_SISTEMA'], [
-    ['inicio', 'Inicio'],
-    ['usuarios', 'Gestión de usuarios'],
+    ['inicio', 'Inicio', PanelAdmin],
+    ['usuarios', 'Gestión de usuarios', GestionUsuarios],
+    ['usuarios/crear', 'Crear usuario', CrearUsuario],
+    ['usuarios/:id', 'Consultar usuario', ConsultarUsuario],
+    ['usuarios/:id/modificar', 'Modificar usuario', ModificarUsuario],
   ]),
   { path: '**', redirectTo: '' },
 ];

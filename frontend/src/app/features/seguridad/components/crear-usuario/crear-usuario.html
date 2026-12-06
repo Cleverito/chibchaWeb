@@ -1,0 +1,133 @@
+<div class="contenido contenido--angosto">
+  <a class="volver" routerLink="/admin/usuarios"><app-icono nombre="atras" [tamano]="16" /> Gestión de usuarios</a>
+  <header class="encabezado-pagina">
+    <div>
+      <h1 class="titulo-pagina">Crear usuario</h1>
+      <p class="subtitulo-pagina">
+        @if (paso() === 1) {
+          Paso 1 de 2 · Elige el tipo de perfil de negocio al que se asociará la cuenta.
+        } @else {
+          Paso 2 de 2 · Datos de acceso de la cuenta.
+        }
+      </p>
+    </div>
+  </header>
+
+  @if (paso() === 1) {
+    <div role="radiogroup" aria-label="Tipo de perfil de negocio">
+      @for (opcion of opciones; track opcion.tipo) {
+        <button type="button" class="opcion" role="radio" [class.activa]="tipo() === opcion.tipo"
+                [attr.aria-checked]="tipo() === opcion.tipo" (click)="tipo.set(opcion.tipo)">
+          <span class="icono-caja"><app-icono [nombre]="opcion.icono" /></span>
+          <span class="texto">
+            <strong>{{ nombreTipo[opcion.tipo] }}</strong>
+            <span class="descripcion">{{ opcion.descripcion }}</span>
+          </span>
+          <span class="radio" aria-hidden="true"></span>
+        </button>
+      }
+    </div>
+
+    <div class="acciones">
+      <a class="btn btn--secundario" routerLink="/admin/usuarios">Cancelar</a>
+      <button type="button" class="btn" (click)="continuar()">Continuar</button>
+    </div>
+  } @else {
+    <form novalidate (submit)="crear($event)">
+      <section class="tarjeta">
+        <span class="rotulo">Perfil asociado</span>
+        <dl class="lista-datos">
+          <div class="dato"><dt>Tipo de perfil</dt><dd>{{ nombreTipo[tipo()] }}</dd></div>
+          <div class="dato"><dt>Perfil de negocio</dt><dd>Se generará vacío, para que lo complete el gestor de perfiles</dd></div>
+        </dl>
+      </section>
+
+      <section class="tarjeta">
+        <span class="rotulo">Datos de acceso</span>
+        <div class="formulario">
+          <div class="campo" [class.con-error]="errorCorreo()">
+            <label for="correo">Correo electrónico (usuario)</label>
+            <input id="correo" type="email" autocomplete="off" placeholder="nombre@correo.com"
+                   [value]="correo()" (input)="correo.set(leer($event))" />
+            @if (errorCorreo(); as error) {
+              <span class="error-campo">{{ error }}</span>
+            } @else {
+              <span class="ayuda">Las credenciales de acceso se enviarán a este correo.</span>
+            }
+          </div>
+          <div class="campo" [class.con-error]="errorNombre()">
+            <label for="nombre">Nombre para mostrar</label>
+            <input id="nombre" type="text" autocomplete="off" maxlength="100"
+                   [value]="nombreMostrado()" (input)="nombreMostrado.set(leer($event))" />
+            @if (errorNombre(); as error) {
+              <span class="error-campo">{{ error }}</span>
+            }
+          </div>
+          <div class="campo">
+            <label for="rol">Rol</label>
+            @if (tipo() === 'EMPLEADO') {
+              <select id="rol" [value]="rol()" (change)="rol.set($any(leer($event)))">
+                @for (opcion of rolesEmpleado; track opcion) {
+                  <option [value]="opcion" [selected]="opcion === rol()">{{ nombreRol[opcion] }}</option>
+                }
+              </select>
+            } @else {
+              <div class="control">
+                <input id="rol" type="text" disabled [value]="nombreRol[rol()]" />
+                <app-icono class="candado-campo" nombre="candado" [tamano]="18" />
+              </div>
+            }
+          </div>
+          <div class="campo">
+            <label for="estado">Estado inicial</label>
+            <div class="control">
+              <input id="estado" type="text" disabled value="Activa" />
+              <app-icono class="candado-campo" nombre="candado" [tamano]="18" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <p class="aviso">
+        <app-icono nombre="candado" [tamano]="18" />
+        <span>
+          El sistema generará una <strong>contraseña temporal</strong> y la enviará al correo de la cuenta.
+          El usuario podrá cambiarla con la opción «¿Olvidaste tu contraseña?».
+        </span>
+      </p>
+
+      <div class="acciones">
+        <button type="button" class="btn btn--secundario" (click)="paso.set(1)">Atrás</button>
+        <button type="submit" class="btn" [disabled]="enviando()">Crear usuario</button>
+      </div>
+    </form>
+  }
+</div>
+
+@if (resultado(); as r) {
+  @switch (r.tipo) {
+    @case ('creado') {
+      <app-modal tipo="exito" titulo="Usuario creado" (aceptar)="cerrarModal()">
+        <p class="modal-mensaje">La cuenta <strong>{{ r.usuario.correo }}</strong> quedó creada.</p>
+        <div class="modal-filas">
+          <div><span>Rol asignado</span><strong>{{ nombreRol[r.usuario.rol] }}</strong></div>
+          <div><span>Credenciales</span><strong>Enviadas al correo</strong></div>
+          <div><span>Perfil de negocio</span><span class="insignia insignia--punteada">Por completar</span></div>
+        </div>
+        <p class="modal-nota">El gestor de perfiles verá la cuenta en sus perfiles pendientes por completar.</p>
+      </app-modal>
+    }
+    @case ('existe') {
+      <app-modal tipo="alerta" titulo="El usuario ya existe" (aceptar)="cerrarModal()">
+        <p class="modal-mensaje">
+          Ya hay una cuenta registrada con el correo <strong>{{ r.correo }}</strong>. Usa otro correo para crear la cuenta.
+        </p>
+      </app-modal>
+    }
+    @case ('error') {
+      <app-modal tipo="alerta" titulo="No se pudo crear el usuario" (aceptar)="cerrarModal()">
+        <p class="modal-mensaje">{{ r.mensaje }}</p>
+      </app-modal>
+    }
+  }
+}
