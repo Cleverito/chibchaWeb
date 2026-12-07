@@ -37,7 +37,7 @@ Cada módulo del backend sigue la arquitectura por capas del modelo de clases:
 |---|---|
 | `controller` | Controladores REST que reciben las peticiones de Angular. |
 | `dto` | Objetos `Request` y `Response` de la API. |
-| `service` | Servicios que coordinan los casos de uso. |
+| `service` | Capa de servicios: una interfaz por servicio (`PagoService`) y su implementación (`PagoServiceImpl`), que coordina los casos de uso. Los controladores y los demás servicios dependen solo de la interfaz. |
 | `repository` | Interfaces de persistencia. |
 | `domain` | Clases con las reglas de negocio; no depende de ninguna tecnología. |
 | `infraestructura` | Adaptadores de los puertos del dominio (solo en `seguridad`, `pagos`, `dominios` y `comisiones`). |
